@@ -394,7 +394,7 @@ function pintarDia() {
     if (!todo) toast('Ahora toca las horas en que falta.');
   });
   $('#buscaPer').oninput = filtrar; filtrar(); contar();
-  try { if (localStorage.getItem('sust-nov') !== '24') { localStorage.setItem('sust-nov', '24'); toast('✨ Novedad: hueco para escribir quién sustituye en el recreo, y contadores de sustituciones a cero desde el 30 de noviembre.', 6000); } } catch (e) { }
+  try { if (localStorage.getItem('sust-nov') !== '25') { localStorage.setItem('sust-nov', '25'); toast('✨ Novedad: al compartir el PDF ya solo se envía el PDF, sin enlace.', 6000); } } catch (e) { }
   $('#estadoDia').textContent = guardado ? '✅ Este día ya está guardado (por ' + (guardado.por || '') + '). Si lo vuelves a guardar, se sustituye.' : '';
   $('#recreoTxt').value = guardado ? guardado.recreo || '' : '';
   if (guardado) { propuesta = guardado.asignaciones || []; pintarResultado(); } else $('#cardRes').classList.add('oculto');
@@ -689,7 +689,7 @@ async function pdfDia(soloDescargar) {
     try {
       const blob = await new Promise(ok => pdf.getBlob(ok));
       const file = new File([blob], nombre, { type: 'application/pdf' });
-      if (navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file], title: 'Sustituciones ' + fechaTxt }); return; }
+      if (navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file] }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   pdf.download(nombre); toast('PDF descargado.');
