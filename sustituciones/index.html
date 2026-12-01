@@ -224,6 +224,324 @@ tr:nth-child(odd) td{background:#FAFCFE}
 </main>
 <div id="toast"></div>
 
+<!-- DEMO-PRE -->
+<script>
+/* ══════════ MODO DEMOSTRACIÓN · kit común ══════════
+   Base de datos de mentira (en memoria, nada sale del navegador), banner y guía
+   explicativa con «?» junto a cada apartado. Cada app añade sus datos y su guía. */
+(function () {
+  const clon = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  let _n = 0; const nuevoId = () => 'demo' + Date.now().toString(36) + (++_n);
+
+  /* ── Firestore (compat) en memoria ── */
+  function MockFS(semilla) {
+    const C = {}; Object.entries(semilla || {}).forEach(([c, docs]) => { C[c] = {}; Object.entries(docs).forEach(([id, d]) => C[c][id] = clon(d)); });
+    const col = n => (C[n] = C[n] || {});
+    const oyentes = [];
+    const avisar = () => oyentes.slice().forEach(f => { try { f(); } catch (e) {} });
+    const snapDoc = (c, id) => { const d = col(c)[id]; return { id, exists: d !== undefined, data: () => clon(d), get: k => (d || {})[k], ref: docRef(c, id) }; };
+    const valor = (o, campo) => campo.split('.').reduce((a, k) => a == null ? a : a[k], o);
+    function cumple(d, [campo, op, v]) {
+      const x = valor(d, campo);
+      switch (op) {
+        case '==': return x === v; case '!=': return x !== v; case '<': return x < v; case '<=': return x <= v;
+        case '>': return x > v; case '>=': return x >= v; case 'in': return (v || []).includes(x);
+        case 'array-contains': return Array.isArray(x) && x.includes(v);
+        case 'array-contains-any': return Array.isArray(x) && (v || []).some(y => x.includes(y));
+        default: return true;
+      }
+    }
+    function query(c, filtros, orden, limite) {
+      const q = {
+        where: (a, b, v) => query(c, filtros.concat([[a, b, v]]), orden, limite),
+        orderBy: (campo, dir) => query(c, filtros, orden.concat([[campo, dir]]), limite),
+        limit: n => query(c, filtros, orden, n), limitToLast: n => query(c, filtros, orden, -n),
+        get: async () => {
+          let docs = Object.keys(col(c)).filter(id => filtros.every(f => cumple(col(c)[id], f))).map(id => snapDoc(c, id));
+          orden.forEach(([campo, dir]) => docs.sort((a, b) => { const x = valor(a.data(), campo), y = valor(b.data(), campo); return (x > y ? 1 : x < y ? -1 : 0) * (dir === 'desc' ? -1 : 1); }));
+          if (limite > 0) docs = docs.slice(0, limite); else if (limite < 0) docs = docs.slice(limite);
+          return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f), docChanges: () => docs.map(d => ({ type: 'added', doc: d })) };
+        },
+        onSnapshot: (ok) => { const f = () => q.get().then(ok); oyentes.push(f); f(); return () => { const i = oyentes.indexOf(f); if (i >= 0) oyentes.splice(i, 1); }; }
+      };
+      if (c !== null) Object.assign(q, { doc: id => docRef(c, id || nuevoId()), add: async d => { const id = nuevoId(); col(c)[id] = clon(d); avisar(); return docRef(c, id); } });
+      return q;
+    }
+    function docRef(c, id) {
+      const r = {
+        id, path: c + '/' + id,
+        get: async () => snapDoc(c, id),
+        set: async (d, o) => { col(c)[id] = (o && o.merge) ? Object.assign(col(c)[id] || {}, clon(d)) : clon(d); avisar(); },
+        update: async d => { const cur = col(c)[id] = col(c)[id] || {}; Object.entries(d).forEach(([k, v]) => { if (k.includes('.')) { const p = k.split('.'); let o = cur; p.slice(0, -1).forEach(s => o = o[s] = o[s] || {}); o[p[p.length - 1]] = clon(v); } else cur[k] = clon(v); }); avisar(); },
+        delete: async () => { delete col(c)[id]; avisar(); },
+        onSnapshot: ok => { const f = () => ok(snapDoc(c, id)); oyentes.push(f); f(); return () => { const i = oyentes.indexOf(f); if (i >= 0) oyentes.splice(i, 1); }; },
+        collection: sub => query(c + '/' + id + '/' + sub, [], [], 0)
+      };
+      return r;
+    }
+    return {
+      collection: n => query(n, [], [], 0),
+      doc: p => { const i = p.lastIndexOf('/'); return docRef(p.slice(0, i), p.slice(i + 1)); },
+      batch: () => { const ops = []; const b = { set: (r, d, o) => (ops.push(() => r.set(d, o)), b), update: (r, d) => (ops.push(() => r.update(d)), b), delete: r => (ops.push(() => r.delete()), b), commit: async () => { for (const op of ops) await op(); } }; return b; },
+      runTransaction: async f => f({ get: r => r.get(), set: (r, d, o) => r.set(d, o), update: (r, d) => r.update(d), delete: r => r.delete() }),
+      enablePersistence: async () => {}, settings: () => {}, _datos: C
+    };
+  }
+
+  /* ── Realtime Database (compat) en memoria ── */
+  function MockRTDB(semilla) {
+    const raiz = { v: clon(semilla) || {} };
+    const oyentes = [];
+    const partes = p => String(p || '').split('/').filter(Boolean);
+    const leer = p => partes(p).reduce((o, k) => (o == null ? null : (o[k] === undefined ? null : o[k])), raiz.v);
+    const escribir = (p, v) => {
+      const ps = partes(p); if (!ps.length) { raiz.v = clon(v) || {}; return; }
+      let o = raiz.v; ps.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+      if (v === null || v === undefined) delete o[ps[ps.length - 1]]; else o[ps[ps.length - 1]] = clon(v);
+    };
+    const avisar = () => oyentes.slice().forEach(f => { try { f(); } catch (e) {} });
+    function snap(p, v) {
+      const key = partes(p).pop() || null;
+      return {
+        key, val: () => clon(v), exists: () => v !== null && v !== undefined, exportVal: () => clon(v),
+        numChildren: () => (v && typeof v === 'object') ? Object.keys(v).length : 0,
+        hasChildren: () => !!(v && typeof v === 'object' && Object.keys(v).length),
+        hasChild: k => !!(v && typeof v === 'object' && v[k] !== undefined),
+        child: k => snap(p + '/' + k, (v && typeof v === 'object') ? (partes(k).reduce((o, x) => o == null ? null : o[x], v) ?? null) : null),
+        forEach: f => { if (v && typeof v === 'object') { for (const k of Object.keys(v)) { if (f(snap(p + '/' + k, v[k])) === true) return true; } } return false; },
+        ref: ref(p)
+      };
+    }
+    function ref(p, q) {
+      q = q || {};
+      const valorQ = () => {
+        let v = leer(p); if (!q.campo && !q.lim && !('igual' in q) && !q.porClave) return v;
+        if (!v || typeof v !== 'object') return v;
+        let ks = Object.keys(v);
+        const campo = k => q.campo === '$key' ? k : (q.campo === '$value' ? v[k] : (v[k] || {})[q.campo]);
+        if ('igual' in q) ks = ks.filter(k => campo(k) === q.igual);
+        if ('desde' in q) ks = ks.filter(k => campo(k) >= q.desde);
+        if ('hasta' in q) ks = ks.filter(k => campo(k) <= q.hasta);
+        if (q.campo) ks.sort((a, b) => { const x = campo(a), y = campo(b); return x > y ? 1 : x < y ? -1 : 0; });
+        if (q.lim > 0) ks = ks.slice(0, q.lim); else if (q.lim < 0) ks = ks.slice(q.lim);
+        const o = {}; ks.forEach(k => o[k] = v[k]); return o;
+      };
+      const r = {
+        key: partes(p).pop() || null, path: p,
+        child: k => ref(partes(p).concat(partes(k)).join('/')),
+        parent: null,
+        once: async (ev, ok) => { const s = snap(p, valorQ()); if (ok) ok(s); return s; },
+        get: async () => snap(p, valorQ()),
+        on: (ev, ok) => { const f = () => ok(snap(p, valorQ())); f.__ok = ok; f.__p = p; oyentes.push(f); f(); return ok; },
+        off: (ev, ok) => { for (let i = oyentes.length - 1; i >= 0; i--) if (oyentes[i].__p === p && (!ok || oyentes[i].__ok === ok)) oyentes.splice(i, 1); },
+        set: async v => { escribir(p, v); avisar(); },
+        update: async o => { Object.entries(o || {}).forEach(([k, v]) => escribir(partes(p).concat(partes(k)).join('/'), v)); avisar(); },
+        remove: async () => { escribir(p, null); avisar(); },
+        push: v => { const k = nuevoId(); const c = ref(partes(p).concat([k]).join('/')); if (v !== undefined) { escribir(c.path, v); avisar(); } const pr = Promise.resolve(c); c.then = pr.then.bind(pr); c.catch = pr.catch.bind(pr); return c; },
+        transaction: async f => { const v = f(leer(p)); if (v !== undefined) { escribir(p, v); avisar(); } return { committed: true, snapshot: snap(p, leer(p)) }; },
+        orderByChild: c => ref(p, Object.assign({}, q, { campo: c })), orderByKey: () => ref(p, Object.assign({}, q, { campo: '$key' })),
+        orderByValue: () => ref(p, Object.assign({}, q, { campo: '$value' })),
+        equalTo: v => ref(p, Object.assign({}, q, { igual: v })), startAt: v => ref(p, Object.assign({}, q, { desde: v })), endAt: v => ref(p, Object.assign({}, q, { hasta: v })),
+        limitToFirst: n => ref(p, Object.assign({}, q, { lim: n })), limitToLast: n => ref(p, Object.assign({}, q, { lim: -n })),
+        onDisconnect: () => ({ remove: async () => {}, set: async () => {}, update: async () => {}, cancel: async () => {} }),
+        toString: () => 'demo://' + p
+      };
+      return r;
+    }
+    return { ref: p => ref(p || ''), refFromURL: u => ref(''), goOnline() {}, goOffline() {}, _raiz: raiz };
+  }
+
+  /* ── Auth de mentira ── */
+  function MockAuth(usuario) {
+    const u = Object.assign({ uid: 'demo', email: 'demo@demo.local', displayName: 'Demostración', getIdToken: async () => 'demo', getIdTokenResult: async () => ({ claims: {} }) }, usuario || {});
+    return { currentUser: u, onAuthStateChanged: f => { setTimeout(() => f(u), 0); return () => {}; }, signOut: async () => location.reload(), signInWithEmailAndPassword: async () => ({ user: u }), setPersistence: async () => {} };
+  }
+
+  /* ── Banner y guía explicativa ── */
+  const CSS = `
+  .dmo-banda{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+    background:#111827;color:#fff;font:600 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;padding:8px 10px 8px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 20px)}
+  .dmo-banda b{color:#FDE68A}.dmo-banda button{all:unset;cursor:pointer;background:#FDE68A;color:#111827;padding:6px 12px;border-radius:999px;font-weight:700}
+  .dmo-banda button.dmo-salir{background:#374151;color:#fff}
+  button.dmo-q.dmo-q,.dmo-q{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:22px;height:22px;margin:0 6px;border-radius:50%;background:#F59E0B;color:#fff;
+    font:800 13px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle;box-shadow:0 0 0 3px rgba(245,158,11,.25);animation:dmoLate 2.4s ease-in-out infinite;flex:none}
+  .dmo-q:hover{background:#D97706}@keyframes dmoLate{0%,100%{box-shadow:0 0 0 3px rgba(245,158,11,.25)}50%{box-shadow:0 0 0 7px rgba(245,158,11,.08)}}
+  .dmo-pop{position:fixed;z-index:2147483001;max-width:min(380px,calc(100vw - 24px));background:#fff;color:#1f2937;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);
+    padding:14px 16px 12px;font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;border-top:5px solid #F59E0B}
+  .dmo-pop h4{margin:0 0 6px;font-size:15px}.dmo-pop p{margin:0 0 8px}.dmo-pop .dmo-como{background:#FFFBEB;border-radius:8px;padding:8px 10px;font-size:13px}
+  .dmo-pop .dmo-x{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;font-size:18px;color:#6B7280}
+  .dmo-panel{position:fixed;right:14px;bottom:70px;z-index:2147483001;width:min(360px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#fff;color:#1f2937;
+    border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+  .dmo-panel header{position:sticky;top:0;background:#111827;color:#fff;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .dmo-panel header button{all:unset;cursor:pointer;font-size:18px}
+  .dmo-panel .dmo-int{padding:10px 14px;background:#FFFBEB;font-size:13px}
+  .dmo-panel ol{margin:0;padding:6px 8px 10px 8px;list-style:none;counter-reset:d}
+  .dmo-panel li{counter-increment:d}.dmo-panel li button{all:unset;box-sizing:border-box;display:flex;gap:10px;width:100%;padding:9px 8px;border-radius:10px;cursor:pointer}
+  .dmo-panel li button:hover{background:#F3F4F6}.dmo-panel li button::before{content:counter(d);flex:none;width:22px;height:22px;border-radius:50%;background:#F59E0B;color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+  .dmo-panel li small{display:block;color:#6B7280}
+  .dmo-foco{outline:3px solid #F59E0B!important;outline-offset:4px!important;border-radius:8px;transition:outline-color .3s}
+  @media print{.dmo-banda,.dmo-q,.dmo-pop,.dmo-panel{display:none!important}}`;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let pop = null, panel = null, ITEMS = [];
+  function cerrarPop() { if (pop) { pop.remove(); pop = null; } document.querySelectorAll('.dmo-foco').forEach(e => e.classList.remove('dmo-foco')); }
+  function mostrar(it, ancla) {
+    cerrarPop();
+    pop = document.createElement('div'); pop.className = 'dmo-pop'; pop.setAttribute('role', 'dialog');
+    pop.innerHTML = '<button class="dmo-x" aria-label="Cerrar">×</button><h4>' + esc(it.titulo) + '</h4><p>' + it.texto + '</p>' + (it.como ? '<div class="dmo-como"><b>Cómo se hace:</b> ' + it.como + '</div>' : '');
+    document.body.appendChild(pop);
+    pop.querySelector('.dmo-x').onclick = cerrarPop;
+    const r = ancla ? ancla.getBoundingClientRect() : null, w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = r ? r.left : (innerWidth - w) / 2, y = r ? r.bottom + 8 : (innerHeight - h) / 2;
+    if (y + h > innerHeight - 10) y = Math.max(10, (r ? r.top : innerHeight) - h - 8);
+    x = Math.max(10, Math.min(x, innerWidth - w - 10));
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  }
+  function visible(el) { return el && el.offsetParent !== null && el.getClientRects().length; }
+  function poner() {
+    ITEMS.forEach((it, i) => {
+      document.querySelectorAll(it.sel).forEach(el => {
+        if (it.contiene && !(el.textContent || '').includes(it.contiene)) return;
+        if (el.dataset.dmo === String(i) || el.querySelector(':scope > .dmo-q[data-i="' + i + '"]')) return;
+        el.dataset.dmo = String(i);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dmo-q'; b.dataset.i = i; b.textContent = '?'; b.title = 'Qué es esto: ' + it.titulo;
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mostrar(it, b); });
+        if (it.donde === 'antes') el.parentNode.insertBefore(b, el); else if (it.donde === 'despues') el.after(b); else el.appendChild(b);
+      });
+    });
+  }
+  function abrirPanel() {
+    if (panel) { panel.remove(); panel = null; return; }
+    panel = document.createElement('div'); panel.className = 'dmo-panel';
+    panel.innerHTML = '<header>📘 Guía de la demostración<button aria-label="Cerrar">×</button></header><div class="dmo-int">' + (window.__DEMO_INTRO || 'Pulsa los círculos <b>?</b> que verás junto a cada apartado, o elige uno aquí.') + '</div><ol>' +
+      ITEMS.map((it, i) => '<li><button data-i="' + i + '"><span><b>' + esc(it.titulo) + '</b>' + (it.donde_txt ? '<small>' + esc(it.donde_txt) + '</small>' : '') + '</span></button></li>').join('') + '</ol>';
+    document.body.appendChild(panel);
+    panel.querySelector('header button').onclick = abrirPanel;
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('li button'); if (!b) return; const it = ITEMS[+b.dataset.i];
+      if (innerWidth < 1500) abrirPanel();
+      if (it.ir) { try { it.ir(); } catch (er) {} }
+      setTimeout(() => {
+        const el = [...document.querySelectorAll(it.sel)].find(e => visible(e) && (!it.contiene || (e.textContent || '').includes(it.contiene)));
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('dmo-foco'); setTimeout(() => mostrar(it, el.querySelector('.dmo-q') || el), 450); }
+        else mostrar(it, null);
+      }, it.ir ? 500 : 0);
+    });
+  }
+  window.DEMO = {
+    activo: false, MockFS, MockRTDB, MockAuth,
+    iniciar(opciones) {
+      this.activo = true; window._demo = true; ITEMS = opciones.guia || []; window.__DEMO_INTRO = opciones.intro;
+      const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+      const bn = document.createElement('div'); bn.className = 'dmo-banda';
+      bn.innerHTML = '<span>🧪 <b>Modo demostración</b> · datos inventados · no se guarda nada</span><button type="button" class="dmo-guia">📘 Guía</button><button type="button" class="dmo-salir">Salir</button>';
+      document.body.appendChild(bn);
+      bn.querySelector('.dmo-guia').onclick = abrirPanel;
+      bn.querySelector('.dmo-salir').onclick = () => { location.href = location.pathname; };
+      document.addEventListener('click', e => { if (pop && !pop.contains(e.target) && !e.target.closest('.dmo-q')) cerrarPop(); });
+      new MutationObserver(() => { clearTimeout(this._t); this._t = setTimeout(poner, 120); }).observe(document.body, { childList: true, subtree: true });
+      poner(); setTimeout(abrirPanel, 900);
+    },
+    boton(texto) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'dmo-entrar';
+      b.textContent = texto || '🧪 Ver una demostración con datos de ejemplo';
+      b.style.cssText = 'display:block;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px dashed #F59E0B;background:#FFFBEB;color:#92400E;font:700 15px system-ui,sans-serif;cursor:pointer';
+      return b;
+    }
+  };
+})();
+
+</script>
+
+<script>
+/* Modo demostración de Sustituciones (parte 1: antes de la app).
+   Con ?demo la app usa una base de datos en memoria con un claustro inventado:
+   no se conecta a Firebase ni se guarda nada. */
+(function () {
+  if (!/[?&]demo\b/.test(location.search)) return;
+  window._demo = true;
+  const mem = {};
+  try {
+    Storage.prototype.getItem = function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; };
+    Storage.prototype.setItem = function (k, v) { mem[k] = String(v); };
+    Storage.prototype.removeItem = function (k) { delete mem[k]; };
+  } catch (e) { }
+
+  function semilla() {
+    const DIAS = ['L', 'M', 'X', 'J', 'V'], TR = [0, 1, 2, 3, 4, 6, 7];
+    const PRI = ['1º', '2º', '3º', '4º', '5º', '6º'], INF = ['Inf 3', 'Inf 4', 'Inf 5'];
+    const personas = [
+      { id: 'inf3', nombre: 'Rocío', tipo: 'tutor', grupo: 'Inf 3' }, { id: 'inf4', nombre: 'Marta', tipo: 'tutor', grupo: 'Inf 4' }, { id: 'inf5', nombre: 'Elena', tipo: 'tutor', grupo: 'Inf 5' },
+      { id: 't1', nombre: 'Lucía', tipo: 'tutor', grupo: '1º' }, { id: 't2', nombre: 'Javier', tipo: 'tutor', grupo: '2º' }, { id: 't3', nombre: 'Sonia', tipo: 'tutor', grupo: '3º' },
+      { id: 't4', nombre: 'Raúl', tipo: 'tutor', grupo: '4º' }, { id: 't5', nombre: 'Carmen', tipo: 'tutor', grupo: '5º' }, { id: 't6', nombre: 'Alberto', tipo: 'tutor', grupo: '6º' },
+      { id: 'ing', nombre: 'Laura (Inglés)', tipo: 'especialista', grupo: '' }, { id: 'ef', nombre: 'Pablo (Educación Física)', tipo: 'especialista', grupo: '' }, { id: 'mus', nombre: 'Nuria (Música)', tipo: 'especialista', grupo: '' },
+      { id: 'tea', nombre: 'Ana (Aula TEA)', tipo: 'tutor', grupo: 'TEA' }, { id: 'lorena', nombre: 'Irene (AL)', tipo: 'al', grupo: '' },
+      { id: 'zts', nombre: 'Belén (ZTS)', tipo: 'refuerzo', grupo: '' },
+      { id: 'maria', nombre: 'Lola (Jefatura de estudios)', tipo: 'refuerzo', grupo: '' }, { id: 'encarna', nombre: 'Pilar (Secretaría · PT)', tipo: 'pt', grupo: '' }, { id: 'victor', nombre: 'Andrés (Dirección · PT)', tipo: 'pt', grupo: '' }
+    ];
+    const nom = id => personas.find(p => p.id === id).nombre.replace(/\s*\(.*$/, '');
+    const H = {}, CU = {}, ocupado = {};
+    personas.forEach(p => H[p.id] = {});
+    const pon = (pid, k, t, c, g) => { H[pid][k] = { t, c: !!c, g: g || null }; };
+    const cu = (k, pid, t, cat) => (CU[k] = CU[k] || []).push({ p: pid, t: nom(pid) + ' ' + t, cat });
+    const slots = []; DIAS.forEach(d => TR.forEach(ti => slots.push(d + ti)));
+    // Especialistas: reparto sin choques (un grupo no tiene dos especialistas a la vez)
+    const esp = [['ing', 'INGLÉS', PRI.map(g => [g, 3]).concat(INF.map(g => [g, 1])), 0], ['ef', 'E.F.', PRI.map(g => [g, 2]), 3], ['mus', 'MÚSICA', PRI.map(g => [g, 1]), 6]];
+    esp.forEach(([pid, area, grupos, off]) => {
+      let i = off;
+      grupos.forEach(([g, n]) => { for (let j = 0; j < n; j++) {
+        for (let tries = 0; tries < 35; tries++, i++) { const k = slots[(i * 8) % 35]; if (!H[pid][k] && !ocupado[g + k]) { pon(pid, k, area + ' ' + g, true, g); ocupado[g + k] = pid; i++; break; } }
+      } });
+      slots.forEach(k => { if (!H[pid][k]) { pon(pid, k, pid === 'ing' ? 'COORD. BILINGÜE' : 'COORD. PLANES', false); cu(k, pid, pid === 'ing' ? 'C.BILIN' : 'Planes', 'planes'); } });
+    });
+    // Tutorías: con su grupo salvo cuando entra un especialista (entonces refuerzo o coordinación)
+    const AREAS_T = ['LENGUA', 'MATE', 'LENGUA', 'C.M.', 'MATE', 'LENGUA', 'MATE'];
+    PRI.concat(INF).forEach((g, gi) => {
+      const pid = personas.find(p => p.grupo === g).id;
+      slots.forEach((k, si) => {
+        if (!ocupado[g + k]) { pon(pid, k, INF.includes(g) ? g.toUpperCase() : AREAS_T[si % 7], true, g); return; }
+        if ((si + gi) % 3 === 0) { pon(pid, k, 'COORD. CICLO', false); cu(k, pid, 'C.C.', 'ciclo'); }
+        else { const otro = (INF.includes(g) ? INF : PRI)[(gi + 1) % (INF.includes(g) ? 3 : 6)]; pon(pid, k, 'REF ' + otro, false); cu(k, pid, otro.replace('Inf ', 'inf '), 'puntual'); }
+      });
+    });
+    // Aula TEA: Ana siempre con su grupo
+    slots.forEach(k => pon('tea', k, 'AULA TEA', true, 'TEA'));
+    // Lola: refuerzo sistemático y Jefatura; Belén: ZTS; Irene: AL (no viene los jueves)
+    slots.forEach((k, si) => {
+      if (si % 3 === 1) { pon('maria', k, 'JE', false); cu(k, 'maria', 'Jefatura', 'direccion'); }
+      else { const g = PRI[si % 6]; pon('maria', k, 'REF ' + g, false); cu(k, 'maria', g, 'sistematico'); }
+      const z = PRI[(si + 2) % 6]; pon('zts', k, 'ZTS ' + z, false); cu(k, 'zts', 'ZTS ' + z, 'zts');
+      if (k[0] !== 'J') { pon('lorena', k, 'AL', false); if (si % 2) cu(k, 'lorena', 'AL', 'al'); }
+      if (si % 4 === 0) { pon('encarna', k, 'SECRETARÍA', false); cu(k, 'encarna', 'Secretaría', 'direccion'); }
+      else { pon('encarna', k, 'PT ' + PRI[3 + si % 3], false); cu(k, 'encarna', 'PT ' + PRI[3 + si % 3], 'pt'); }
+      if (si % 3 === 0) { pon('victor', k, 'DIR', false); cu(k, 'victor', 'Dirección', 'direccion'); }
+      else { pon('victor', k, 'PT ' + PRI[si % 3], false); cu(k, 'victor', 'PT ' + PRI[si % 3], 'pt'); }
+      if (si % 9 === 4) { const pid = ['t3', 't5', 'inf5'][si % 3]; if (!H[pid][k].c) cu(k, pid, 'R55', 'r55'); }
+    });
+    // Orden de cada casilla según el orden de sustituciones
+    const ORD = ['puntual', 'planes', 'ciclo', 'sistematico', 'pt', 'al', 'r55', 'zts', 'direccion'];
+    Object.values(CU).forEach(c => c.sort((a, b) => ORD.indexOf(a.cat) - ORD.indexOf(b.cat)));
+    const datos = {
+      personas, horarios: H, cuadrante: CU,
+      tramos: ['9:00-10:00', '10:00-10:30', '10:30-11:00', '11:00-11:30', '11:30-12:00', '12:00-12:30', '12:30-13:00', '13:00-14:00'],
+      orden: [['puntual', 'Refuerzos puntuales'], ['planes', 'Planes y proyectos (Bilingüe, Biblioteca…)'], ['ciclo', 'Coordinación de ciclo'], ['sistematico', 'Refuerzo sistemático'], ['pt', 'PT'], ['al', 'AL'], ['r55', 'R55'], ['zts', 'ZTS'], ['direccion', 'Dirección (Jefatura, Dirección y Secretaría)']],
+      parches: ['horarios-dir-1', 'victor-x6-dir', 'cuadrante-papel-1', 'cuadrante-papel-2', 'estela-alter-5', 'paqui-r55', 'zts-antes-dir']
+    };
+    return { sustituciones: { datos, dias: {} } };
+  }
+
+  const auth = window.DEMO.MockAuth({ email: 'demo@capitulaciones.local' });
+  const falso = {
+    initializeApp: () => ({ name: 'sustituciones', database: () => (falso._db = falso._db || window.DEMO.MockRTDB(semilla())), auth: () => auth }),
+    auth: Object.assign(() => auth, { Auth: { Persistence: { LOCAL: 'local', SESSION: 'session' } } }),
+    apps: []
+  };
+  if (window.firebase) { window.firebase.initializeApp = falso.initializeApp; try { window.firebase.auth = falso.auth; } catch (e) { } }
+  else window.firebase = falso;
+})();
+</script>
+<!-- /DEMO-PRE -->
+
+
 <script>
 const fbApp = firebase.initializeApp({
   apiKey: 'AIzaSyC7NgtJ1lUecZr5LR3jK1wURfzNIakJ1-8',
@@ -237,6 +555,7 @@ const fbApp = firebase.initializeApp({
 const auth = fbApp.auth(), db = fbApp.database();
 const DOM = '@capitulaciones.local';
 const PERMITIDOS = { vunisal706: 'Víctor', mrodrod323: 'María' };
+if (window._demo) PERMITIDOS.demo = 'Demostración';
 const DIAS_N = { L: 'Lunes', M: 'Martes', X: 'Miércoles', J: 'Jueves', V: 'Viernes' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -394,7 +713,7 @@ function pintarDia() {
     if (!todo) toast('Ahora toca las horas en que falta.');
   });
   $('#buscaPer').oninput = filtrar; filtrar(); contar();
-  try { if (localStorage.getItem('sust-nov') !== '25') { localStorage.setItem('sust-nov', '25'); toast('✨ Novedad: al compartir el PDF ya solo se envía el PDF, sin enlace.', 6000); } } catch (e) { }
+  try { if (localStorage.getItem('sust-nov') !== '26') { localStorage.setItem('sust-nov', '26'); toast('✨ Novedad: modo demostración y PDF compartido siempre sin enlace.', 6000); } } catch (e) { }
   $('#estadoDia').textContent = guardado ? '✅ Este día ya está guardado (por ' + (guardado.por || '') + '). Si lo vuelves a guardar, se sustituye.' : '';
   $('#recreoTxt').value = guardado ? guardado.recreo || '' : '';
   if (guardado) { propuesta = guardado.asignaciones || []; pintarResultado(); } else $('#cardRes').classList.add('oculto');
@@ -684,15 +1003,21 @@ async function pdfDia(soloDescargar) {
   const doc = construir(k, pad);
   const nombre = `Sustituciones_${f}_CEIP_Capitulaciones.pdf`;
   const pdf = pdfMake.createPdf(doc);
-  // En el móvil se abre directamente «Compartir» (WhatsApp); en el ordenador se descarga
-  if (!soloDescargar && navigator.canShare) {
-    try {
-      const blob = await new Promise(ok => pdf.getBlob(ok));
-      const file = new File([blob], nombre, { type: 'application/pdf' });
-      if (navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file] }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
+  // En el móvil o la tableta se abre directamente «Compartir» (WhatsApp) SOLO con el archivo: sin texto, título ni enlace.
+  // En el ordenador se descarga. Nunca se abre el PDF en una pestaña (al compartir desde ahí se colaba un enlace que daba error 404).
+  const blob = await new Promise(ok => pdf.getBlob(ok));
+  const file = new File([blob], nombre, { type: 'application/pdf' });
+  const tactil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!soloDescargar && tactil && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  pdf.download(nombre); toast('PDF descargado.');
+  descargarArchivo(blob, nombre); toast('PDF descargado.');
+}
+function descargarArchivo(blob, nombre) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = nombre; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 $('#btnPdf').onclick = () => pdfDia(false).catch(e => { console.error(e); toast('No se pudo crear el PDF. Revisa la conexión.'); });
 $('#btnPdfCuadrante').onclick = () => pdfCuadrante().catch(e => { console.error(e); toast('No se pudo crear el PDF. Revisa la conexión.'); });
@@ -772,7 +1097,7 @@ async function pdfCuadrante() {
     columnGap: 12, margin: [0, 5, 0, 0] });
   const doc = { pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [26, 18, 26, 16], info: { title: 'Cuadrante de disponibilidad ' + curso, author: 'CEIP Capitulaciones' },
     defaultStyle: { font: 'Roboto', fontSize: 8, lineHeight: 1.15, color: C.texto }, content };
-  pdfMake.createPdf(doc).download(`Cuadrante_disponibilidad_${curso.replace('/', '-')}_CEIP_Capitulaciones.pdf`);
+  descargarArchivo(await new Promise(ok => pdfMake.createPdf(doc).getBlob(ok)), `Cuadrante_disponibilidad_${curso.replace('/', '-')}_CEIP_Capitulaciones.pdf`);
   toast('Cuadrante descargado.');
 }
 
@@ -842,5 +1167,30 @@ async function importar(file) {
 $('#fileImport').onchange = e => e.target.files[0] && confirm('Esto sustituye los horarios y el cuadrante actuales. ¿Seguir?') && importar(e.target.files[0]);
 $('#fileInicial').onchange = e => e.target.files[0] && importar(e.target.files[0]);
 </script>
+<!-- DEMO -->
+<script>
+/* Modo demostración de Sustituciones (parte 2: entrar y guía). */
+(function () {
+  const ES_DEMO = /[?&]demo\b/.test(location.search);
+  if (!ES_DEMO) {
+    const ok = document.getElementById('btnEntrar');
+    if (ok && !document.querySelector('.dmo-entrar')) { const b = window.DEMO.boton(); b.onclick = () => { location.search = '?demo'; }; ok.parentNode.after(b); }
+    return;
+  }
+  const tab = t => () => { const b = document.querySelector('.tab[data-t="' + t + '"]'); if (b) b.click(); };
+  window.DEMO.iniciar({
+    intro: 'Estás dentro de la app de Sustituciones con un <b>claustro inventado</b> (Infantil, 1.º a 6.º, especialistas, aula TEA, PT, AL, ZTS y equipo directivo). Puedes marcar ausencias, pedir la propuesta y <b>descargar el PDF</b>: no se guarda nada. Pulsa los <b>?</b> para saber qué hace cada apartado.',
+    guia: [
+      { sel: '#t-dia h2', contiene: '1.', ir: tab('dia'), titulo: '¿Qué día y quién falta?', texto: 'Se elige el día y se marca a quien falta. Por defecto falta toda la jornada; se desmarcan los tramos en los que sí está.', como: 'Toca por ejemplo a <b>Sonia</b> (3.º) y a <b>Pablo</b> (Educación Física) y pulsa <b>Proponer sustituciones</b>.' },
+      { sel: '#btnCalcular', donde: 'despues', ir: tab('dia'), titulo: 'Proponer sustituciones', texto: 'La app busca, tramo a tramo, quién cubre cada grupo siguiendo el orden de sustituciones del centro: refuerzos puntuales, planes y proyectos, ciclo, refuerzo sistemático, PT, AL, R55, ZTS y, al final, Dirección.', como: 'Si el tutor o la tutora del grupo está libre, se queda con su clase. Si hay un refuerzo puntual en ese grupo, lo cubre esa persona.' },
+      { sel: '#cardRes h2', ir: tab('dia'), titulo: 'La propuesta', texto: 'Sale la tabla de quién sustituye a quién en cada tramo. Se puede cambiar a cualquier persona con el desplegable.', como: 'Escribe a mano quién cubre el recreo y pulsa <b>📤 Compartir PDF</b> (en el móvil abre WhatsApp) o <b>⬇️ Descargar PDF</b>.' },
+      { sel: '.tab[data-t="registro"]', ir: tab('registro'), titulo: 'Registro', texto: 'Cuántas sustituciones lleva cada persona en el curso, y cuántas en su hora de R55 o de Dirección, para repartirlas de forma justa.', como: 'Cuando guardas un día con <b>💾 Guardar el día</b>, aparece aquí y cuenta para las siguientes propuestas.' },
+      { sel: '.tab[data-t="datos"]', ir: tab('datos'), titulo: 'Horarios y cuadrante', texto: 'Aquí está el orden de sustituciones, el cuadrante de disponibilidad (quién está libre en cada tramo) y el horario de cada persona.', como: 'Se cargan una vez a partir de los horarios del centro. Con <b>🖨️ Cuadrante en PDF</b> sale el cartel para la sala de profesorado.' }
+    ]
+  });
+})();
+</script>
+<!-- /DEMO -->
+
 </body>
 </html>
