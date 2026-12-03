@@ -723,8 +723,8 @@ const PLANTILLAS=[
         '<p><b>En persona:</b> en la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>. Hay que <b>pedir cita</b> antes y llevar el <b>DNI o NIE</b>.</p>';
       let que='', cuerpo='';
       if(i.indexOf('No figuran datos')===0){
-        que='Hacienda no nos ha enviado los datos de lo que ganasteis en el año '+A+'.';
-        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+' (con las imputaciones)</p>'+pasosRenta+
+        que='Hacienda no le ha enviado a la Junta los datos de lo que ganasteis en el año '+A+'.';
+        cuerpo='<p>Para arreglarlo, <b>'+q+'</b> '+(pl?'tienen':'tiene')+' que traer al colegio este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+' (con las imputaciones)</p>'+pasosRenta+
           '<p><b>Si en '+A+' no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>';
       } else if(i.indexOf('Obligado')===0){
         que='Hacienda dice que <b>'+q+'</b> tenía que hacer la <b>declaración de la renta del año '+A+'</b> y no la hizo.';
@@ -732,16 +732,16 @@ const PLANTILLAS=[
           '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b> (por internet, en su app o por teléfono).</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Presentad la declaración de la renta de '+A+'.</li><li>Cuando esté hecha, <b>avisad al colegio</b>.</li></ol>'+
           '<p>Tened en cuenta que Hacienda tarda unos días en tener la declaración lista.</p>';
       } else if(i.indexOf('Tiene presentadas')===0){
-        que='Hacienda tiene <b>más de una declaración de la renta</b> de '+A+' <b>'+deq+'</b>, y no sabemos cuál vale.';
-        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+'</p>'+pasosRenta;
+        que='Hacienda tiene <b>más de una declaración de la renta</b> de '+A+' <b>'+deq+'</b>, y la Junta no sabe cuál tiene que usar.';
+        cuerpo='<p>Para arreglarlo, <b>'+q+'</b> '+(pl?'tienen':'tiene')+' que traer al colegio este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+'</p>'+pasosRenta;
       } else if(i.indexOf('Algún miembro')===0){
-        que='No hemos podido comprobar la identidad <b>'+deq+'</b>.';
-        cuerpo='<p>Necesitamos que traigáis:</p><p class="bf-doc">📄 Fotocopia del DNI o del NIE '+deq+' (por las dos caras)</p>'+
+        que='La Junta no ha podido comprobar la identidad <b>'+deq+'</b>.';
+        cuerpo='<p>Para arreglarlo, tenéis que traer al colegio:</p><p class="bf-doc">📄 Fotocopia del DNI o del NIE '+deq+' (por las dos caras)</p>'+
           '<p><b>Importante:</b> tiene que ser el <b>DNI o el NIE</b>. El <b>pasaporte no vale</b> para esta ayuda.</p>'+
           '<p>Si no tenéis NIE, hay que pedirlo en la Oficina de Extranjería o en la Policía Nacional. Si no sabéis cómo, preguntadnos.</p>';
       } else if(i.indexOf('El número de miembros')===0){
-        que='Las personas que nos dijisteis que viven en casa <b>no coinciden</b> con las que tiene Hacienda.';
-        cuerpo='<p>Necesitamos que traigáis:</p><p class="bf-doc">📄 Volante o certificado de empadronamiento colectivo</p>'+
+        que='Las personas que pusisteis en la solicitud como que viven en casa <b>no coinciden</b> con las que tiene Hacienda.';
+        cuerpo='<p>Para arreglarlo, tenéis que traer al colegio:</p><p class="bf-doc">📄 Volante o certificado de empadronamiento colectivo</p>'+
           '<p>Es un papel del <b>Ayuntamiento de Santa Fe</b> donde salen <b>todas las personas que viven en vuestra casa</b>. Se pide en el Ayuntamiento con el DNI o NIE. Decid que es el <b>«colectivo»</b>, el que salen todos.</p>'+
           '<p>Traed también el <b>libro de familia</b> (o el papel del Registro Civil donde salen los hijos).</p>';
       } else {
@@ -752,9 +752,9 @@ const PLANTILLAS=[
       return await membreteHTML()+
         '<h1 style="text-align:center">Ayuda de '+esc(servTxt)+'</h1>'+
         '<p style="text-align:center"><i>Qué tenéis que traer al colegio</i></p><p><br></p>'+
-        '<p class="bf-txt">Hola. Hemos revisado vuestra petición de ayuda para '+esc(servTxt)+'. Para poder dárosla, falta una cosa:</p>'+
+        '<p class="bf-txt">Hola. Habéis pedido ayuda para '+esc(servTxt)+'. Quien decide si os corresponde la ayuda, y cuánta, es la <b>Junta de Andalucía</b>, con los datos que le envía <b>Hacienda</b>. Para que la Junta pueda estudiar vuestra petición, falta una cosa:</p>'+
         '<p class="bf-aviso">'+que+'</p><div class="bf">'+cuerpo+'</div>'+
-        '<p class="bf-txt"><b>Si no sabéis cómo hacerlo, venid al colegio y os ayudamos.</b></p><p><br></p>'+
+        '<p class="bf-txt">Cuando lo traigáis, el colegio lo pasará a la Junta.</p><p class="bf-txt"><b>Si no sabéis cómo hacerlo, venid al colegio y os ayudamos.</b></p><p><br></p>'+
         '<p style="text-align:right"><i>La Dirección</i></p>';
     } },
   { id:'inscripcion-extraescolares', nombre:'Hoja de inscripción de actividades extraescolares', ay:'Con tabla de actividades, condiciones, datos y cuenta bancaria. Cabe en un folio.',
