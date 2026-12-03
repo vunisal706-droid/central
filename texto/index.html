@@ -706,33 +706,34 @@ const PLANTILLAS=[
         'Algún miembro no ha sido identificado / falta el DNI o NIE',
         'El número de miembros no coincide con el de Hacienda',
         'La familia no está de acuerdo con los datos de Hacienda']},
+      {k:'anio', l:'Año de la renta que se mira', val:()=>{const d=new Date();return String(d.getFullYear()-(d.getMonth()>=7?1:2));}, ay:'Sale solo según el curso (curso 2026/27 → renta de 2025). Cámbialo si hace falta.', ob:1},
       {k:'quien', l:'¿Quién tiene que hacerlo?', val:'el padre y la madre', ay:'Por ejemplo: el padre y la madre, la madre, el hermano mayor de 16 años…', ob:1}
     ],
     titulo:v=>'Bonificación · qué traer',
     async html(v){
       const sv=v.serv.split('|'), servTxt=sv.length===1?sv[0]:sv.slice(0,-1).join(', ')+' y '+sv[sv.length-1];
-      const q=esc(v.quien), i=v.inc, pl=/\sy\s|,/.test(v.quien), traiga=pl?'traigan':'traiga', deq=('de '+q).replace(/^de el /,'del ');
+      const A=esc(v.anio), q=esc(v.quien), i=v.inc, pl=/\sy\s|,/.test(v.quien), traiga=pl?'traigan':'traiga', deq=('de '+q).replace(/^de el /,'del ');
       const pasosRenta='<p><b>Por internet, con Cl@ve (es lo más rápido):</b></p><ol>'+
         '<li>Entrad en la web de la <b>Agencia Tributaria</b> (sede.agenciatributaria.gob.es) o en su <b>app</b> del móvil.</li>'+
         '<li>Pulsad <b>«Todas las gestiones»</b> y después <b>«Certificados»</b>.</li>'+
         '<li>Elegid <b>«Declaraciones tributarias»</b> y después <b>«IRPF»</b> (certificado de la renta).</li>'+
         '<li>Entrad con <b>Cl@ve</b>.</li>'+
-        '<li>Elegid el <b>año 2025</b> y descargad el certificado.</li>'+
+        '<li>Elegid el <b>año '+A+'</b> y descargad el certificado.</li>'+
         '<li>Imprimidlo, o enviádnoslo, y traedlo al colegio.</li></ol>'+
         '<p><b>En persona:</b> en la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>. Hay que <b>pedir cita</b> antes y llevar el <b>DNI o NIE</b>.</p>';
       let que='', cuerpo='';
       if(i.indexOf('No figuran datos')===0){
-        que='Hacienda no nos ha enviado los datos de lo que ganasteis en el año 2025.';
-        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año 2025 (con las imputaciones)</p>'+pasosRenta+
-          '<p><b>Si en 2025 no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>';
+        que='Hacienda no nos ha enviado los datos de lo que ganasteis en el año '+A+'.';
+        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+' (con las imputaciones)</p>'+pasosRenta+
+          '<p><b>Si en '+A+' no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>';
       } else if(i.indexOf('Obligado')===0){
-        que='Hacienda dice que <b>'+q+'</b> tenía que hacer la <b>declaración de la renta del año 2025</b> y no la hizo.';
+        que='Hacienda dice que <b>'+q+'</b> tenía que hacer la <b>declaración de la renta del año '+A+'</b> y no la hizo.';
         cuerpo='<p>Esto <b>solo se puede arreglar en Hacienda</b>: hay que presentar esa declaración.</p>'+
-          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b> (por internet, en su app o por teléfono).</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Presentad la declaración de la renta de 2025.</li><li>Cuando esté hecha, <b>avisad al colegio</b>.</li></ol>'+
+          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b> (por internet, en su app o por teléfono).</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Presentad la declaración de la renta de '+A+'.</li><li>Cuando esté hecha, <b>avisad al colegio</b>.</li></ol>'+
           '<p>Tened en cuenta que Hacienda tarda unos días en tener la declaración lista.</p>';
       } else if(i.indexOf('Tiene presentadas')===0){
-        que='Hacienda tiene <b>más de una declaración de la renta</b> de 2025 <b>'+deq+'</b>, y no sabemos cuál vale.';
-        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año 2025</p>'+pasosRenta;
+        que='Hacienda tiene <b>más de una declaración de la renta</b> de '+A+' <b>'+deq+'</b>, y no sabemos cuál vale.';
+        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+'</p>'+pasosRenta;
       } else if(i.indexOf('Algún miembro')===0){
         que='No hemos podido comprobar la identidad <b>'+deq+'</b>.';
         cuerpo='<p>Necesitamos que traigáis:</p><p class="bf-doc">📄 Fotocopia del DNI o del NIE '+deq+' (por las dos caras)</p>'+
@@ -746,7 +747,7 @@ const PLANTILLAS=[
       } else {
         que='Nos habéis dicho que <b>no estáis de acuerdo</b> con los datos de dinero que tiene Hacienda.';
         cuerpo='<p>El colegio puede pedir que se vuelvan a consultar los datos, pero <b>quien tiene que arreglarlo es Hacienda</b>.</p>'+
-          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b>.</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Explicad que los datos de la renta de 2025 no están bien.</li><li>Cuando lo hayan arreglado, <b>avisad al colegio</b>.</li></ol>';
+          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b>.</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Explicad que los datos de la renta de '+A+' no están bien.</li><li>Cuando lo hayan arreglado, <b>avisad al colegio</b>.</li></ol>';
       }
       return await membreteHTML()+
         '<h1 style="text-align:center">Ayuda de '+esc(servTxt)+'</h1>'+
