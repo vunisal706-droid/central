@@ -75,6 +75,17 @@ button,select,input{font-family:inherit}
 .hoja blockquote{margin:0 0 0 30pt;padding:0;border:0}
 .salto{border-top:2px dashed #9aa7bd;margin:14pt 0;text-align:center;font:600 10px "Segoe UI",sans-serif;color:#7b879b;line-height:0;user-select:none}
 .salto span{background:#fff;padding:0 8px}
+/* plantillas para recortar (6 por folio) */
+.hoja table.recorte{margin:0;table-layout:fixed}
+.hoja table.recorte td{border:1px dashed #9aa0aa;height:84mm;padding:2.5mm 3mm;font-size:8.5pt;line-height:1.15;vertical-align:top;overflow:hidden}
+.hoja table.recorte td p{margin:0 0 2pt}
+.hoja table.recorte td p.r-hueco{margin:0 0 5pt}
+.hoja table.recorte td hr{margin:3pt 0 5pt;border-top:1px solid #1f2f7a}
+.hoja table.recorte td img{vertical-align:middle}
+.dlg label.pl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.dlg .pl-ay{font-size:11.5px;color:var(--gris);margin:2px 0 0}
+.plant{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.plant .n{flex:1}.plant small{display:block;color:var(--gris);font-size:12px;margin-top:2px}
 /* barra de imagen */
 .ibar{position:absolute;display:none;background:#fff;border:1px solid var(--linea);border-radius:8px;box-shadow:0 6px 18px rgba(40,60,100,.2);padding:4px;gap:2px;z-index:20}
 .ibar .b{font-size:12px;height:26px}
@@ -143,6 +154,7 @@ body.sin-regla .reglaH,body.sin-regla .reglaV{display:none}
 </header>
 <div class="menu">
   <button id="m-nuevo">📄 Nuevo</button>
+  <button id="m-plant">📋 Plantillas</button>
   <button id="m-abrir">📂 Abrir (Word, texto…)</button>
   <button id="m-docs">🗂️ Mis documentos</button>
   <button id="m-docx">⬇️ Guardar como Word</button>
@@ -515,6 +527,64 @@ async function misDocs(){
     if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='¿Seguro?'; return; }
     await BD.borrar(b.dataset.bo); if(b.dataset.bo===DOC.id) docNuevo(); misDocs(); }));
 }
+// ═════ plantillas ═════
+const PLANTILLAS=[
+  { id:'autorizacion-salida', nombre:'Autorización de salidas / excursiones', ay:'6 autorizaciones por folio A4 para recortar, en lenguaje sencillo.',
+    campos:[
+      {k:'cursos', l:'¿Qué alumnado va?', ph:'5.º y 6.º', ob:1},
+      {k:'lugar', l:'¿A dónde van?', ph:'al Parque de las Ciencias de Granada', ay:'Escríbelo empezando por «al» o «a la».', ob:1},
+      {k:'fecha', l:'¿Qué día?', ph:'miércoles 18 de noviembre', ob:1},
+      {k:'horario', l:'Horario (opcional)', ph:'salida a las 9:00 y vuelta a las 14:00'},
+      {k:'precio', l:'Precio (opcional)', ph:'unos 14 €', ay:'Si es gratis, déjalo en blanco.'},
+      {k:'incluye', l:'¿Qué incluye el precio? (opcional)', ph:'autobús y entrada'},
+      {k:'tope', l:'¿Hasta cuándo pueden entregarla?', ph:'lunes 26 de octubre', ob:1}
+    ],
+    titulo:v=>'Autorización salida '+v.lugar.replace(/^(a la|al|a los|a las|a)\s+/i,''),
+    async html(v){
+      const u=await logoData(), b=t=>'<b>'+esc(t)+'</b>', AZ='color:#1f2f7a';
+      const lug=v.lugar.trim(), tit=('Salida '+lug).toUpperCase();
+      const celda='<td>'+
+        '<p><img src="'+u+'" alt="" style="width:22px"> <b style="'+AZ+'">CEIP Capitulaciones · Santa Fe</b></p>'+
+        '<p style="text-align:center"><b style="'+AZ+';font-size:9pt">AUTORIZACIÓN: '+esc(tit)+'</b></p>'+
+        '<p><b>Queridas familias:</b></p>'+
+        '<p>El '+b(v.fecha)+' el alumnado de '+b(v.cursos)+' irá de excursión '+esc(lug)+'.</p>'+
+        (v.horario?'<p><b>Horario:</b> '+esc(v.horario)+'.</p>':'')+
+        (v.precio?'<p><b>Precio: '+esc(v.precio)+'</b>'+(v.incluye?' ('+esc(v.incluye)+')':'')+'.</p>':'')+
+        '<p>Entregad '+(v.precio?'el dinero y ':'')+'esta hoja firmada al tutor/a '+b('antes del '+v.tope)+'.</p>'+
+        '<hr>'+
+        '<p class="r-hueco">Yo, _______________________________________________</p>'+
+        '<p class="r-hueco">padre/madre/tutor/a legal del alumno/a</p>'+
+        '<p class="r-hueco">_________________________________  Curso: ______</p>'+
+        '<p><b>☐ SÍ autorizo     ☐ NO autorizo</b></p>'+
+        '<p class="r-hueco">a mi hijo/a a ir '+esc(lug)+' el '+esc(v.fecha)+'.</p>'+
+        '<p class="r-hueco">Teléfono de contacto: ________________________</p>'+
+        '<p>Firma: _______________________  Fecha: __________</p></td>';
+      const fila='<tr>'+celda+celda+'</tr>';
+      return '<table class="recorte"><tbody>'+fila+fila+fila+'</tbody></table><p><br></p>';
+    } }
+];
+function abrirPlantillas(){
+  dialogo('<h3>Plantillas</h3><p style="font-size:12.5px;color:var(--gris);margin:-4px 0 12px">Elige una plantilla. Rellenas unos datos y se crea un documento nuevo que luego puedes cambiar como quieras.</p>'+
+    PLANTILLAS.map(t=>'<div class="plant"><div class="n"><b>'+esc(t.nombre)+'</b><small>'+esc(t.ay)+'</small></div><button class="bt p" data-pl="'+t.id+'">Usar</button></div>').join('')+
+    '<div class="pie"><button class="bt" data-x>Cerrar</button></div>');
+  $('dlg').querySelectorAll('[data-pl]').forEach(x=>x.addEventListener('click',()=>formPlantilla(PLANTILLAS.find(t=>t.id===x.dataset.pl))));
+}
+function formPlantilla(t){
+  dialogo('<h3>'+esc(t.nombre)+'</h3>'+t.campos.map(c=>'<label class="pl" for="pl-'+c.k+'">'+esc(c.l)+'</label><input type="text" id="pl-'+c.k+'" placeholder="Ej.: '+esc(c.ph)+'">'+(c.ay?'<p class="pl-ay">'+esc(c.ay)+'</p>':'')).join('')+
+    '<p id="pl-err" style="color:#b3261e;font-size:12.5px;min-height:16px;margin:8px 0 0"></p>'+
+    '<div class="pie"><button class="bt" id="pl-atras">Atrás</button><button class="bt p" id="pl-ok">Crear documento</button></div>');
+  $('pl-'+t.campos[0].k).focus();
+  $('pl-atras').addEventListener('click',abrirPlantillas);
+  $('pl-ok').addEventListener('click',async()=>{
+    const v={}; for(const c of t.campos) v[c.k]=$('pl-'+c.k).value.trim().replace(/\.$/,'');
+    const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; $('pl-'+falta.k).focus(); return; }
+    try{ const html=await t.html(v); await guardar();
+      cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:{top:1,right:1,bottom:1,left:1},mod:Date.now()});
+      await guardar(); cerrar(); aviso('Documento creado con la plantilla');
+    }catch(e){ $('pl-err').textContent='No se ha podido crear: '+(e&&e.message||e); }
+  });
+}
+$('m-plant').addEventListener('click',abrirPlantillas);
 function cargarScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('No se ha podido cargar '+src)); document.head.appendChild(s); }); }
 function sanear(html){
   const d=new DOMParser().parseFromString(String(html||''),'text/html');
@@ -620,7 +690,7 @@ function estiloRun(D,nodo,base){
   const col=hex(cs.color); if(col&&col!=='1B1B1B') o.color=col;
   const f=(cs.fontFamily.split(',')[0]||'').replace(/["']/g,'').trim(); if(f) o.font=f;
   let a=el, sub=false, tach=false, fondo=null;
-  while(a&&a!==hoja){
+  while(a&&!esHoja(a)){
     const s=getComputedStyle(a), dl=s.textDecorationLine||'';
     if(a.tagName==='U'||dl.includes('underline')) sub=true;
     if(a.tagName==='S'||a.tagName==='STRIKE'||dl.includes('line-through')) tach=true;
@@ -661,15 +731,16 @@ function propsParrafo(D,el,extra){
     const ta=getComputedStyle(el).textAlign;
     if(ta==='center') o.alignment=D.AlignmentType.CENTER; else if(ta==='right'||ta==='end') o.alignment=D.AlignmentType.RIGHT; else if(ta==='justify') o.alignment=D.AlignmentType.JUSTIFIED;
     const hl={H1:D.HeadingLevel.HEADING_1,H2:D.HeadingLevel.HEADING_2,H3:D.HeadingLevel.HEADING_3}[el.tagName]; if(hl) o.heading=hl;
-    let s=0,a=el; while(a&&a!==hoja){ if(a.tagName==='BLOCKQUOTE') s++; a=a.parentElement; }
+    let s=0,a=el; while(a&&!esHoja(a)){ if(a.tagName==='BLOCKQUOTE') s++; a=a.parentElement; }
     const ml=parseFloat(getComputedStyle(el).marginLeft)||0; if(el.tagName!=='BLOCKQUOTE'&&ml>=30&&!extra) s+=Math.round(ml/40);
     if(s&&!o.numbering) o.indent={left:720*s};
+    if(el.closest&&el.closest('table.recorte')) o.spacing={after:Math.round((parseFloat(getComputedStyle(el).marginBottom)||0)*15),line:228,lineRule:D.LineRuleType.AUTO};
   }
   return o;
 }
 async function bloques(D,cont,ctx,maxPx){
   const out=[]; let pend=[];
-  const volcar=async()=>{ if(!pend.length) return; const r=await runs(D,pend,{},maxPx); pend=[]; if(r.length) out.push(new D.Paragraph(Object.assign(propsParrafo(D,cont===hoja?null:cont),{children:r}))); };
+  const volcar=async()=>{ if(!pend.length) return; const r=await runs(D,pend,{},maxPx); pend=[]; if(r.length) out.push(new D.Paragraph(Object.assign(propsParrafo(D,esHoja(cont)?null:cont),{children:r}))); };
   for(const n of [...cont.childNodes]){
     if(n.nodeType===3){ if(n.data.trim()||pend.length) pend.push(n); continue; }
     if(n.nodeType!==1) continue;
@@ -677,7 +748,7 @@ async function bloques(D,cont,ctx,maxPx){
     await volcar();
     const tg=n.tagName;
     if(n.classList.contains('salto')){ out.push(new D.Paragraph({children:[new D.PageBreak()]})); }
-    else if(tg==='HR'){ out.push(new D.Paragraph({spacing:{after:160},border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:'8A94A6',space:1}},children:[]})); }
+    else if(tg==='HR'){ const rc=!!n.closest('table.recorte'); out.push(new D.Paragraph({spacing:rc?{before:0,after:100,line:120}:{after:160},border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:rc?'1F2F7A':'8A94A6',space:1}},children:[]})); }
     else if(tg==='UL'||tg==='OL'){ out.push(...await lista(D,n,ctx,0,maxPx)); }
     else if(tg==='TABLE'){ out.push(await tabla(D,n,ctx)); }
     else if([...n.children].some(h=>ES_BLOQUE.test(h.tagName))){ out.push(...await bloques(D,n,ctx,maxPx)); }
@@ -699,12 +770,14 @@ async function lista(D,ul,ctx,nivel,maxPx){
   return out;
 }
 async function tabla(D,tb,ctx){
-  const memb=tb.classList.contains('membrete');
+  const memb=tb.classList.contains('membrete'), rec=tb.classList.contains('recorte');
   const filas=[...tb.rows]; const ncol=Math.max(1,...filas.map(r=>[...r.cells].reduce((a,c)=>a+(c.colSpan||1),0)));
-  let anchos=new Array(ncol).fill(Math.floor(ANCHO_TW/ncol));
+  const anchoT=rec?Math.round((21-estadoMargenes.left-estadoMargenes.right)*567):ANCHO_TW;
+  let anchos=new Array(ncol).fill(Math.floor(anchoT/ncol));
   if(memb&&ncol===2) anchos=[1500,ANCHO_TW-1500];
   const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'}, LB={style:D.BorderStyle.SINGLE,size:6,color:'8A94A6'};
-  const bordes=memb?{top:NB,bottom:NB,left:NB,right:NB}:{top:LB,bottom:LB,left:LB,right:LB};
+  const DB={style:D.BorderStyle.DASHED,size:6,color:'9AA0AA'};
+  const bordes=memb?{top:NB,bottom:NB,left:NB,right:NB}:rec?{top:DB,bottom:DB,left:DB,right:DB}:{top:LB,bottom:LB,left:LB,right:LB};
   const rows=[];
   for(const tr of filas){
     const cells=[]; let k=0;
@@ -716,21 +789,30 @@ async function tabla(D,tb,ctx){
       cells.push(new D.TableCell({children:ch,columnSpan:span>1?span:undefined,width:{size:w,type:D.WidthType.DXA},borders:bordes,
         verticalAlign:memb?D.VerticalAlign.CENTER:undefined,
         shading:bg&&bg!=='FFFFFF'?{type:D.ShadingType.CLEAR,color:'auto',fill:bg}:undefined,
-        margins:{top:60,bottom:60,left:100,right:100}}));
+        margins:rec?{top:140,bottom:80,left:170,right:170}:{top:60,bottom:60,left:100,right:100}}));
     }
-    if(cells.length) rows.push(new D.TableRow({children:cells}));
+    if(cells.length) rows.push(new D.TableRow(rec?{children:cells,cantSplit:true,height:{value:5102,rule:D.HeightRule.EXACT}}:{children:cells}));
   }
-  return new D.Table({rows,width:{size:ANCHO_TW,type:D.WidthType.DXA},columnWidths:anchos,layout:D.TableLayoutType.FIXED,
+  return new D.Table({rows,width:{size:anchoT,type:D.WidthType.DXA},columnWidths:anchos,layout:D.TableLayoutType.FIXED,
     borders:memb?{top:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB,bottom:{style:D.BorderStyle.SINGLE,size:12,color:'1F5FBF'}}:undefined});
 }
+function esHoja(a){ return a===hoja||!!(a&&a.classList&&a.classList.contains('hoja')); }
 async function exportarDocx(){
   if(!window.docx) await cargarScript('docx-9.5.1.iife.js');
   const D=window.docx; ocultarIbar();
   const z=hoja.style.zoom; hoja.style.zoom='';            // medir sin zoom
   let children,headerChildren=[],footerChildren=[];
-  try{ const body=hoja.cloneNode(true); quitarPag(body); body.querySelectorAll('.cap-hf').forEach(x=>x.remove()); children=await bloques(D,body,{inst:0});
-    const hf=datosHF(); for(const [key,target] of [['header',headerChildren],['footer',footerChildren]]){const tmp=document.createElement('div');tmp.innerHTML=hf[key]||'';const bs=await bloques(D,tmp,{inst:0});target.push(...bs);}
-  } finally{ hoja.style.zoom=z; }
+  let body=null;
+  try{ body=hoja.cloneNode(true); body.removeAttribute('id'); body.removeAttribute('contenteditable'); body.setAttribute('aria-hidden','true');
+    body.style.cssText+=';position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none';
+    hoja.parentNode.appendChild(body);   // en el documento, para que el navegador calcule los estilos
+    quitarPag(body); body.querySelectorAll('.cap-hf').forEach(x=>x.remove());
+    const ult=body.lastElementChild, finRec=!!(ult&&ult.tagName==='P'&&!ult.textContent.trim()&&!ult.querySelector('img,table')&&ult.previousElementSibling&&ult.previousElementSibling.matches('table.recorte'));
+    if(finRec) ult.remove();
+    children=await bloques(D,body,{inst:0});
+    if(finRec) children.push(new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[new D.TextRun({text:'',size:2})]}));   // sin hoja en blanco al final
+    const hf=datosHF(); for(const [key,target] of [['header',headerChildren],['footer',footerChildren]]){const tmp=document.createElement('div');tmp.className='cap-hf';tmp.innerHTML=hf[key]||'';body.appendChild(tmp);const bs=await bloques(D,tmp,{inst:0});tmp.remove();target.push(...bs);}
+  } finally{ hoja.style.zoom=z; if(body) body.remove(); }
   if(!children.length) children=[new D.Paragraph({children:[]})];
   const niveles=fmt=>[0,1,2,3].map(l=>Object.assign({level:l,alignment:D.AlignmentType.LEFT,style:{paragraph:{indent:{left:720*(l+1),hanging:360}}}},fmt(l)));
   const doc=new D.Document({
@@ -855,8 +937,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-11-13-regla';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: regla para ajustar los márgenes arrastrando los triangulitos azules (se oculta en Vista).');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-03-plantillas';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: menú «Plantillas» con la autorización de salidas y excursiones (6 por folio).');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
