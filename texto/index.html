@@ -90,6 +90,7 @@ button,select,input{font-family:inherit}
 .hoja table.acts td:nth-child(1){width:6%}.hoja table.acts td:nth-child(2){width:20%}.hoja table.acts td:nth-child(3){width:46%}.hoja table.acts td:nth-child(4){width:15%}
 .hoja table.iban td{font-size:7.5pt;text-align:center;padding:1pt 0;height:17pt}
 .hoja table.iban tr:first-child td{border:0;vertical-align:bottom;color:#1f3a5f}
+.hoja table.info td{font-size:9.5pt;padding:3pt 6pt;vertical-align:middle}
 .hoja p.r-hueco{margin:0 0 7pt;font-size:10pt}
 .dlg textarea.pl-area{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical}
 .dlg select.pl-sel{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
@@ -647,6 +648,49 @@ const PLANTILLAS=[
         '<p style="text-align:center">En Santa Fe, a '+esc(v.fdoc)+'</p><p style="text-align:center">EL DIRECTOR</p><p><br></p><p><br></p><p><br></p>'+
         '<p style="text-align:center">Fdo.: '+hueco(v.dire,30)+'</p>';
     } },
+  { id:'bienvenida-familias', nombre:'Carta de bienvenida a familias nuevas', ay:'A dos caras: horario, servicios, cómo hablar con el cole y normas básicas.',
+    campos:[ {k:'curso', l:'Curso escolar', ph:'2026/27', ob:1} ],
+    titulo:v=>'Bienvenida a familias nuevas '+v.curso,
+    async html(v){
+      const AZ='color:#1f3a5f', h=t=>'<h2>'+t+'</h2>', li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+      const tabla=(cab,filas)=>'<table class="info"><tbody><tr>'+cab.map(c=>'<td style="background-color:#e6eef6"><b>'+c+'</b></td>').join('')+'</tr>'+filas.map(f=>'<tr>'+f.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      return await membreteHTML()+
+        '<h1 style="text-align:center">¡Bienvenidos al CEIP Capitulaciones!</h1>'+
+        '<p style="text-align:center"><i>Curso '+esc(v.curso)+'</i></p>'+
+        '<p style="text-align:justify">Queridas familias: nos alegra mucho que vuestro hijo o vuestra hija empiece con nosotros. En esta carta os contamos lo más importante para los primeros días. Si algo no se entiende o necesitáis ayuda con los papeles, decídnoslo: <b>estamos para ayudaros</b>.</p>'+
+        h('1. Horario y entradas')+
+        '<p>Las clases son de <b>lunes a viernes, de 9:00 a 14:00</b>. Las familias no entran al colegio: el alumnado entra y sale por dos puertas.</p>'+
+        tabla(['','Entrada','Salida'],[
+          ['<b>Infantil y Aula TEA</b>','9:00 · puerta pequeña','13:55 · puerta pequeña'],
+          ['<b>1.º de Primaria</b>','9:00 · cancela grande','14:00 · puerta pequeña'],
+          ['<b>De 2.º a 6.º de Primaria</b>','9:00 · cancela grande','14:00 · cancela grande']])+
+        li(['<b>Días de lluvia:</b> no se hacen filas. Primaria sube directamente a su clase; Infantil y Aula TEA entran por el patio de Infantil a su aula.',
+            '<b>Si llegáis tarde:</b> entrad por Secretaría y firmad el registro de retrasos. No vayáis directamente al aula.',
+            '<b>Recogida por otra persona:</b> solo puede recoger al alumnado una persona <b>autorizada</b>. Si va a venir alguien distinto, comunicadlo antes por escrito al tutor o tutora.'])+
+        h('2. Aula matinal, comedor y extraescolares')+
+        tabla(['Servicio','Horario'],[
+          ['<b>Aula matinal</b>','Desde las 7:30 hasta el comienzo de las clases'],
+          ['<b>Comedor escolar</b>','De 14:00 a 15:50'],
+          ['<b>Actividades extraescolares</b>','Por la tarde, a partir de las 16:00']])+
+        '<p style="text-align:justify">Para apuntarse a estos servicios, preguntad en <b>Secretaría</b>. Tienen bonificaciones de la Junta de Andalucía según la renta familiar, y en Secretaría os ayudamos a pedirlas.</p>'+
+        '<div class="salto" contenteditable="false"><span>Salto de página</span></div>'+
+        h('3. Cómo hablar con el colegio')+
+        li(['<b>iPasen:</b> es la aplicación de la Junta de Andalucía. Ahí veréis las faltas, las notas y los mensajes del profesorado. Si no tenéis las claves, pedidlas en Secretaría.',
+            '<b>Si vuestro hijo o hija falta:</b> avisad al colegio el mismo día, por teléfono o por iPasen. Cuando vuelva, entregad el justificante al tutor o tutora en un plazo máximo de <b>tres días</b>.',
+            '<b>Tutorías:</b> son los <b>lunes por la tarde, de 16:00 a 17:00</b>, preferiblemente por videollamada. En cualquier caso, hay que <b>pedir cita</b> antes al tutor o tutora.',
+            '<b>Secretaría:</b> matrícula, certificados, becas y autorizaciones, de 9:00 a 14:00.',
+            '<b>Teléfono del colegio:</b> 958 89 38 92.',
+            '<b>Web:</b> colegiocapitulaciones.com. Tiene una guía para familias y se puede leer en español, inglés, árabe y rumano.'])+
+        h('4. Normas básicas')+
+        li(['<b>Puntualidad:</b> llegar tarde interrumpe a toda la clase.',
+            '<b>Paraguas:</b> no se puede entrar con él al colegio; se lo lleva la familia.',
+            '<b>Móviles:</b> no están permitidos durante la jornada escolar. No se pueden grabar ni difundir fotos o vídeos de otros niños y niñas, tampoco en los grupos de WhatsApp.',
+            '<b>Material y ropa:</b> marcad todo con su nombre, también abrigos y babis.',
+            '<b>Salud:</b> con fiebre, vómitos o diarrea, se queda en casa. Las alergias, intolerancias y enfermedades hay que comunicarlas por escrito. Revisad la cabeza a menudo y avisad si hay piojos.',
+            '<b>Teléfonos:</b> mantened vuestros teléfonos actualizados en Secretaría y dadnos un segundo contacto.'])+
+        '<p><br></p><p style="text-align:center"><b style="'+AZ+'">¡Bienvenidos a vuestro colegio!</b></p>'+
+        '<p style="text-align:right"><i>La Dirección</i></p>';
+    } },
   { id:'inscripcion-extraescolares', nombre:'Hoja de inscripción de actividades extraescolares', ay:'Con tabla de actividades, condiciones, datos y cuenta bancaria. Cabe en un folio.',
     campos:[
       {k:'curso', l:'Curso escolar', ph:'2026/27', ob:1},
@@ -709,7 +753,7 @@ function formPlantilla(t){
     const v={}; for(const c of t.campos){ const x=$('pl-'+c.k).value.trim(); v[c.k]=c.tipo==='area'?x:x.replace(/\.$/,''); }
     const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; $('pl-'+falta.k).focus(); return; }
     try{ const html=await t.html(v); await guardar();
-      const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:{...MARGEN_DEF};
+      const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:t.id==='bienvenida-familias'?{top:1.5,right:1.8,bottom:1.3,left:1.8}:{...MARGEN_DEF};
       cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:m,mod:Date.now()});
       await guardar(); cerrar(); aviso('Documento creado con la plantilla');
     }catch(e){ $('pl-err').textContent='No se ha podido crear: '+(e&&e.message||e); }
@@ -1069,8 +1113,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-12-03-plantillas2';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: nuevas plantillas: nota para las familias, certificado de acuerdo, anexo de ausencia por formación e inscripción de extraescolares.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-03-bienvenida';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: plantilla «Carta de bienvenida a familias nuevas» en el menú Plantillas.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
