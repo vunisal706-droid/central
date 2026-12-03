@@ -82,6 +82,17 @@ button,select,input{font-family:inherit}
 .hoja table.recorte td p.r-hueco{margin:0 0 5pt}
 .hoja table.recorte td hr{margin:3pt 0 5pt;border-top:1px solid #1f2f7a}
 .hoja table.recorte td img{vertical-align:middle}
+.hoja table.recorte td p.r-li{margin:0 0 1pt 6pt}
+.hoja table.recorte td p.r-aviso{background:#eef2fb;border-left:3px solid #1f2f7a;padding:3pt 5pt;margin:5pt 0 4pt}
+.hoja table.recorte td .r-etq{background:#1f2f7a;color:#fff;padding:1pt 4pt;font-size:7.5pt}
+.hoja table.firmas td,.hoja table.firmas{border:0}
+.hoja table.acts td{font-size:8.5pt;vertical-align:middle;padding:3pt 5pt}
+.hoja table.acts td:nth-child(1){width:6%}.hoja table.acts td:nth-child(2){width:20%}.hoja table.acts td:nth-child(3){width:46%}.hoja table.acts td:nth-child(4){width:15%}
+.hoja table.iban td{font-size:7.5pt;text-align:center;padding:1pt 0;height:17pt}
+.hoja table.iban tr:first-child td{border:0;vertical-align:bottom;color:#1f3a5f}
+.hoja p.r-hueco{margin:0 0 7pt;font-size:10pt}
+.dlg textarea.pl-area{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical}
+.dlg select.pl-sel{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
 .dlg label.pl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 .dlg .pl-ay{font-size:11.5px;color:var(--gris);margin:2px 0 0}
 .plant{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;margin-bottom:8px}
@@ -120,6 +131,7 @@ button,select,input{font-family:inherit}
   .hoja{width:auto;min-height:0;box-shadow:none;padding:0;background-image:none;zoom:1!important}
   .hoja .cap-hf{outline:0;color:#444}
   .hoja .cap-hf:empty:before{content:""}
+  .hoja .cap-hf:empty{display:none}
   .hoja .cap-footer{position:relative}
   .hoja img.sel{outline:0}
   .salto{border:0;margin:0;height:0;page-break-after:always;break-after:page}.salto span{display:none}
@@ -528,6 +540,13 @@ async function misDocs(){
     await BD.borrar(b.dataset.bo); if(b.dataset.bo===DOC.id) docNuevo(); misDocs(); }));
 }
 // ═════ plantillas ═════
+const hoyLargo=()=>new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+const lineasDe=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const negr=t=>'<b>'+esc(t)+'</b>';
+const hueco=(t,n)=>t?esc(t):'_'.repeat(n||30);
+async function membreteHTML(){ const u=await logoData();
+  return '<table class="membrete"><tbody><tr><td style="width:16%"><img src="'+u+'" alt="" style="width:70px"></td><td><p><span style="font-size:14pt"><b>CEIP Capitulaciones de Santa Fe</b></span></p><p><span style="font-size:9.5pt;color:#555555">Santa Fe (Granada) · Código de centro 18008853</span></p></td></tr></tbody></table>'; }
+const seisPorFolio=celda=>{ const f='<tr><td>'+celda+'</td><td>'+celda+'</td></tr>'; return '<table class="recorte"><tbody>'+f+f+f+'</tbody></table><p><br></p>'; };
 const PLANTILLAS=[
   { id:'autorizacion-salida', nombre:'Autorización de salidas / excursiones', ay:'6 autorizaciones por folio A4 para recortar, en lenguaje sencillo.',
     campos:[
@@ -561,6 +580,109 @@ const PLANTILLAS=[
         '<p>Firma: _______________________  Fecha: __________</p></td>';
       const fila='<tr>'+celda+celda+'</tr>';
       return '<table class="recorte"><tbody>'+fila+fila+fila+'</tbody></table><p><br></p>';
+    } },
+  { id:'nota-familias', nombre:'Nota informativa para las familias', ay:'6 notas por folio A4 para recortar (como la de la primera reunión con las familias).',
+    campos:[
+      {k:'titulo', l:'Título', ph:'Primera reunión con las familias', ob:1},
+      {k:'texto', l:'Texto', tipo:'area', ph:'Les informamos de que el lunes 14 de septiembre se celebrará la primera reunión con las familias, con el siguiente horario:', ob:1},
+      {k:'lista', l:'Horario o lista (opcional)', tipo:'area', ph:'Infantil y aula TEA: 16:00\n1.º y 2.º: 16:30\n3.º y 4.º: 17:00\n5.º y 6.º: 17:30', ay:'Una línea por grupo. Lo que va antes de los dos puntos sale en negrita.'},
+      {k:'aviso', l:'Recuadro destacado (opcional)', ph:'En esta reunión se elige a la madre o padre delegado/a de clase. ¡Rogamos su asistencia!'},
+      {k:'firma', l:'Firma', val:'La Dirección', ob:1}
+    ],
+    titulo:v=>'Nota informativa · '+v.titulo,
+    async html(v){
+      const u=await logoData(), AZ='color:#1f2f7a';
+      const lista=lineasDe(v.lista).map(x=>{ const k=x.indexOf(':'); return '<p class="r-li">• '+(k>0?negr(x.slice(0,k+1))+esc(x.slice(k+1)):esc(x))+'</p>'; }).join('');
+      const celda='<p><img src="'+u+'" alt="" style="width:30px"> <b style="'+AZ+';font-size:11pt">CEIP Capitulaciones</b>   <span class="r-etq"><b>NOTA INFORMATIVA</b></span></p><hr>'+
+        '<p style="text-align:center"><b style="'+AZ+';font-size:10.5pt">'+esc(v.titulo.toUpperCase())+'</b></p>'+
+        '<p>Estimadas familias: '+esc(v.texto)+'</p>'+lista+
+        (v.aviso?'<p class="r-aviso"><b>'+esc(v.aviso)+'</b></p>':'')+
+        '<p style="text-align:right"><i style="'+AZ+'">'+esc(v.firma)+'</i></p>';
+      return seisPorFolio(celda);
+    } },
+  { id:'certificado-acuerdo', nombre:'Certificado de acuerdo del Consejo Escolar o del Claustro', ay:'Lo firma la Secretaria con el visto bueno del Director.',
+    campos:[
+      {k:'asunto', l:'Asunto (debajo de «CERTIFICADO»)', ph:'Acuerdo de solicitud de plan/programa', ob:1},
+      {k:'organo', l:'Órgano', tipo:'sel', op:['Consejo Escolar','Claustro de Profesorado'], ob:1},
+      {k:'acta', l:'N.º de acta', ph:'1', ob:1},
+      {k:'fses', l:'Fecha de la sesión', ph:'8 de septiembre de 2026', ob:1},
+      {k:'modo', l:'Modalidad', tipo:'sel', op:['presencial','telemática'], ob:1},
+      {k:'punto', l:'Punto del orden del día (opcional)', ph:'punto 5, «Planes y Proyectos»'},
+      {k:'acuerdo', l:'Acuerdo', tipo:'area', ph:'acordó por unanimidad solicitar el Programa de competencia comunicativa en enseñanza bilingüe, designando como coordinador/a a ______', ay:'Escríbelo empezando por el verbo (acordó, aprobó…).', ob:1},
+      {k:'fcert', l:'Fecha del certificado', val:hoyLargo, ob:1},
+      {k:'secre', l:'Nombre de la Secretaria (opcional)', ay:'Si lo dejas en blanco, sale una línea para rellenar a mano.'},
+      {k:'dire', l:'Nombre del Director (opcional)'}
+    ],
+    titulo:v=>'Certificado · '+v.asunto,
+    async html(v){
+      const el=v.organo==='Consejo Escolar'?'el Consejo Escolar':'el Claustro de Profesorado';
+      return await membreteHTML()+
+        '<p style="text-align:center"><br></p><p style="text-align:center"><span style="font-size:14pt"><b>CERTIFICADO</b></span></p>'+
+        '<p style="text-align:center"><b>'+esc(v.asunto.toUpperCase())+'</b></p><p><br></p>'+
+        '<p style="text-align:justify">D.ª <b>'+hueco(v.secre.toUpperCase(),34)+'</b>, Secretaria del CEIP Capitulaciones de Santa Fe (Granada), código de centro 18008853,</p>'+
+        '<p style="text-align:center"><b>CERTIFICA:</b></p>'+
+        '<p style="text-align:justify">Que, según consta en el Acta n.º '+esc(v.acta)+' de la sesión '+(v.organo==='Consejo Escolar'?'del Consejo Escolar':'del Claustro de Profesorado')+' celebrada el día '+esc(v.fses)+', en modalidad '+esc(v.modo)+(v.punto?', en el '+esc(v.punto)+' del orden del día':'')+', '+el+' <b>'+esc(v.acuerdo)+'</b>.</p>'+
+        '<p style="text-align:justify">Y para que así conste y surta los efectos oportunos, expido el presente certificado con el visto bueno del Director, en Santa Fe, a '+esc(v.fcert)+'.</p><p><br></p>'+
+        '<table class="firmas"><tbody><tr><td><p style="text-align:center">Vº Bº</p><p style="text-align:center">EL DIRECTOR</p><p><br></p><p><br></p><p><br></p><p style="text-align:center">Fdo.: '+hueco(v.dire,26)+'</p></td>'+
+        '<td><p style="text-align:center"><br></p><p style="text-align:center">LA SECRETARIA</p><p><br></p><p><br></p><p><br></p><p style="text-align:center">Fdo.: '+hueco(v.secre,26)+'</p></td></tr></tbody></table><p><br></p>';
+    } },
+  { id:'anexo-ausencia', nombre:'Anexo a la solicitud de ausencia por formación', ay:'El Director informa de que la sustitución está planificada.',
+    campos:[
+      {k:'trat', l:'Maestro o maestra', tipo:'sel', op:['D.ª (maestra)','D. (maestro)'], ob:1},
+      {k:'nombre', l:'Nombre y apellidos (opcional)', ay:'Si lo dejas en blanco, sale una línea para rellenar a mano.'},
+      {k:'fecha', l:'Día o días de la formación', ph:'13 de noviembre de 2026', ob:1},
+      {k:'act', l:'Nombre de la formación (opcional)', ph:'Jornadas de bilingüismo del CEP de Granada'},
+      {k:'fdoc', l:'Fecha del documento', val:hoyLargo, ob:1},
+      {k:'dire', l:'Nombre del Director (opcional)'}
+    ],
+    titulo:v=>'Anexo ausencia formación'+(v.nombre?' · '+v.nombre:''),
+    async html(v){
+      const fem=v.trat.indexOf('D.ª')===0, tr=fem?'D.ª':'D.', mm=fem?'maestra':'maestro', la=fem?'de la maestra':'del maestro';
+      return await membreteHTML()+
+        '<p style="text-align:center"><b>ANEXO A LA SOLICITUD DE AUTORIZACIÓN DE AUSENCIA POR ACTIVIDAD FORMATIVA</b></p><p><br></p>'+
+        '<p style="text-align:justify">D. <b>'+hueco(v.dire,34)+'</b>, Director del CEIP Capitulaciones de Santa Fe (Granada), código de centro 18008853,</p>'+
+        '<p style="text-align:center"><b>INFORMA</b></p>'+
+        '<p style="text-align:justify">que, con motivo de la solicitud de autorización de ausencia presentada por '+tr+' <b>'+hueco(v.nombre,34)+'</b>, '+mm+' con destino en este centro, para asistir a una actividad de formación del profesorado'+(v.act?' («'+esc(v.act)+'»)':'')+' el día <b>'+esc(v.fecha)+'</b>, la sustitución '+la+' en el centro durante dicha jornada está debidamente planificada, de modo que queda garantizada la atención al alumnado y el normal funcionamiento de las actividades lectivas.</p>'+
+        '<p style="text-align:justify">Y para que conste a los efectos oportunos, firmo el presente informe.</p><p><br></p>'+
+        '<p style="text-align:center">En Santa Fe, a '+esc(v.fdoc)+'</p><p style="text-align:center">EL DIRECTOR</p><p><br></p><p><br></p><p><br></p>'+
+        '<p style="text-align:center">Fdo.: '+hueco(v.dire,30)+'</p>';
+    } },
+  { id:'inscripcion-extraescolares', nombre:'Hoja de inscripción de actividades extraescolares', ay:'Con tabla de actividades, condiciones, datos y cuenta bancaria. Cabe en un folio.',
+    campos:[
+      {k:'curso', l:'Curso escolar', ph:'2026/27', ob:1},
+      {k:'ini', l:'Comienzo de las actividades', ph:'1 de octubre de 2026', ob:1},
+      {k:'fin', l:'Final de las actividades', ph:'31 de mayo de 2027', ob:1},
+      {k:'intro', l:'Texto de presentación', tipo:'area', val:'Les hacemos llegar esta circular como hoja de inscripción para las actividades extraescolares, pero antes de nada queremos agradecer al equipo directivo la confianza que ha depositado en nuestra empresa para la organización de las mismas.', ob:1},
+      {k:'acts', l:'Actividades', tipo:'area', alto:150, ob:1, ay:'Una por línea: Actividad | Qué se trabaja | Días | Horario',
+        val:'Apoyo escolar | Ayuda al estudio, resolución de dudas y acompañamiento en la realización de los deberes, fomentando hábitos de trabajo y organización. | Lunes y miércoles | 16:00 a 17:00\nInglés (Primaria) | Repaso y refuerzo de contenidos básicos (vocabulario, expresiones habituales y comprensión oral) mediante juegos, canciones y conversación. | Lunes y miércoles | 17:00 a 18:00\nMultideporte | Juegos deportivos y predeportivos para conocer distintas modalidades, fomentando la cooperación, el esfuerzo y el juego limpio. | Martes y jueves | 16:00 a 17:00\nPsicomotricidad (Infantil, 1.º y 2.º) | Educación física y deportes adaptados a la edad para desarrollar la coordinación, el equilibrio y las habilidades motrices básicas. | Martes y jueves | 16:00 a 17:00\nArte y manualidades | Dibujo, pintura, modelado y creaciones con material reciclado para estimular la creatividad, la motricidad fina y la expresión artística. | Martes y jueves | 17:00 a 18:00'}
+    ],
+    titulo:v=>'Inscripción extraescolares '+v.curso,
+    async html(v){
+      const u=await logoData(), AZ='color:#1f3a5f';
+      const filas=lineasDe(v.acts).map(x=>{ const c=x.split('|').map(y=>y.trim()); return '<tr><td style="text-align:center"><span style="font-size:13pt">☐</span></td><td><b>'+esc(c[0]||'')+'</b></td><td>'+esc(c[1]||'')+'</td><td style="text-align:center">'+esc(c[2]||'')+'</td><td style="text-align:center"><b>'+esc(c[3]||'')+'</b></td></tr>'; }).join('');
+      const cond=['El comienzo de las actividades será el <b>'+esc(v.ini)+'</b>, hasta el '+esc(v.fin)+'.',
+        'Las cuotas se cobrarán bimensualmente (al final del mes de la actividad realizada), mediante domiciliación bancaria, siempre y cuando no se acuerde lo contrario. Si el recibo fuese devuelto, la familia asumirá el coste de la devolución.',
+        'Las bonificaciones para dichas actividades se solicitarán en septiembre en la secretaría del centro y, una vez adjudicadas, se comenzarán a aplicar en los recibos correspondientes.',
+        'Dichas bonificaciones solo se aplicarán a la primera actividad que realice su hijo o hija, teniendo que abonar el 100 % de las siguientes actividades que realicen.',
+        'El alumno o la alumna que por cualquier motivo abandone la actividad lo debe comunicar antes del día 20 del mes anterior al cobro.',
+        'La familia que devuelva un recibo y no lo abone antes de que acabe el mes de cobro no podrá continuar asistiendo a este servicio.',
+        '<b><u>Entregar la hoja de inscripción a vuestros tutores.</u></b>',
+        'Se procurará mantener todos los grupos y horarios establecidos.'];
+      const grupos=[['IBAN',4],['ENTIDAD',4],['OFICINA',4],['D.C.',2],['NÚMERO DE CUENTA',10]];
+      const iban='<table class="iban"><tbody><tr>'+grupos.map(([g,n])=>'<td colspan="'+n+'"><b>'+g+'</b></td>').join('')+'</tr><tr>'+'<td><br></td>'.repeat(24)+'</tr></tbody></table>';
+      return '<table class="membrete"><tbody><tr><td><p><span style="font-size:15pt;'+AZ+'"><b>HOJA DE INSCRIPCIÓN</b></span></p><p><span style="font-size:11pt;'+AZ+'">ACTIVIDADES EXTRAESCOLARES</span></p><p><span style="font-size:16pt;'+AZ+'"><b>CEIP CAPITULACIONES '+esc(v.curso)+'</b></span></p></td><td style="width:16%;text-align:right"><img src="'+u+'" alt="" style="width:70px"></td></tr></tbody></table>'+
+        '<p style="text-align:justify"><span style="font-size:9.5pt">Estimadas familias: '+esc(v.intro)+'</span></p>'+
+        '<p><b style="'+AZ+'">Oferta y horario</b> <i>(señalar en el cuadrado la o las actividades que quieren realizar sus hijos o hijas)</i></p>'+
+        '<table class="acts"><tbody><tr><td style="background-color:#e6eef6"><br></td><td style="background-color:#e6eef6"><b>Actividad</b></td><td style="background-color:#e6eef6"><b>Qué se trabaja</b></td><td style="background-color:#e6eef6;text-align:center"><b>Días</b></td><td style="background-color:#e6eef6;text-align:center"><b>Horario</b></td></tr>'+filas+'</tbody></table>'+
+        '<ul>'+cond.map(c=>'<li><span style="font-size:9pt">'+c+'</span></li>').join('')+'</ul>'+
+        '<p style="text-align:center"><b style="'+AZ+'">DATOS DE LA INSCRIPCIÓN</b></p>'+
+        '<p class="r-hueco">Apellidos y nombre del alumno/a: ____________________________________________________</p>'+
+        '<p class="r-hueco">Fecha de nacimiento: _______________  Curso: ___________  Mes de alta: _______________</p>'+
+        '<p class="r-hueco">Teléfonos de contacto: _____________________________________________________________</p>'+
+        '<p class="r-hueco">Titular de la cuenta: ______________________________  D.N.I. del titular: _______________</p>'+
+        iban+
+        '<p style="text-align:justify"><span style="font-size:8.5pt">Autorizo a mi hijo/a a practicar y asistir a las actividades extraescolares en su horario, eximiendo de toda responsabilidad a su monitor/a y a la empresa fuera de dicho horario.</span></p>'+
+        '<p style="text-align:right">Fdo.: ___________________________________</p>';
     } }
 ];
 function abrirPlantillas(){
@@ -569,17 +691,26 @@ function abrirPlantillas(){
     '<div class="pie"><button class="bt" data-x>Cerrar</button></div>');
   $('dlg').querySelectorAll('[data-pl]').forEach(x=>x.addEventListener('click',()=>formPlantilla(PLANTILLAS.find(t=>t.id===x.dataset.pl))));
 }
+function campoHTML(c){
+  const val=typeof c.val==='function'?c.val():(c.val||''), ph=c.ph?' placeholder="Ej.: '+esc(c.ph)+'"':'';
+  let h;
+  if(c.tipo==='area') h='<textarea id="pl-'+c.k+'" class="pl-area" style="height:'+(c.alto||80)+'px"'+ph+'>'+esc(val)+'</textarea>';
+  else if(c.tipo==='sel') h='<select id="pl-'+c.k+'" class="pl-sel">'+c.op.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>';
+  else h='<input type="text" id="pl-'+c.k+'" value="'+esc(val)+'"'+ph+'>';
+  return '<label class="pl" for="pl-'+c.k+'">'+esc(c.l)+'</label>'+h+(c.ay?'<p class="pl-ay">'+esc(c.ay)+'</p>':'');
+}
 function formPlantilla(t){
-  dialogo('<h3>'+esc(t.nombre)+'</h3>'+t.campos.map(c=>'<label class="pl" for="pl-'+c.k+'">'+esc(c.l)+'</label><input type="text" id="pl-'+c.k+'" placeholder="Ej.: '+esc(c.ph)+'">'+(c.ay?'<p class="pl-ay">'+esc(c.ay)+'</p>':'')).join('')+
+  dialogo('<h3>'+esc(t.nombre)+'</h3>'+t.campos.map(campoHTML).join('')+
     '<p id="pl-err" style="color:#b3261e;font-size:12.5px;min-height:16px;margin:8px 0 0"></p>'+
     '<div class="pie"><button class="bt" id="pl-atras">Atrás</button><button class="bt p" id="pl-ok">Crear documento</button></div>');
   $('pl-'+t.campos[0].k).focus();
   $('pl-atras').addEventListener('click',abrirPlantillas);
   $('pl-ok').addEventListener('click',async()=>{
-    const v={}; for(const c of t.campos) v[c.k]=$('pl-'+c.k).value.trim().replace(/\.$/,'');
+    const v={}; for(const c of t.campos){ const x=$('pl-'+c.k).value.trim(); v[c.k]=c.tipo==='area'?x:x.replace(/\.$/,''); }
     const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; $('pl-'+falta.k).focus(); return; }
     try{ const html=await t.html(v); await guardar();
-      cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:{top:1,right:1,bottom:1,left:1},mod:Date.now()});
+      const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:{...MARGEN_DEF};
+      cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:m,mod:Date.now()});
       await guardar(); cerrar(); aviso('Documento creado con la plantilla');
     }catch(e){ $('pl-err').textContent='No se ha podido crear: '+(e&&e.message||e); }
   });
@@ -770,23 +901,24 @@ async function lista(D,ul,ctx,nivel,maxPx){
   return out;
 }
 async function tabla(D,tb,ctx){
-  const memb=tb.classList.contains('membrete'), rec=tb.classList.contains('recorte');
+  const memb=tb.classList.contains('membrete')||tb.classList.contains('firmas'), rec=tb.classList.contains('recorte'), ibanT=tb.classList.contains('iban');
   const filas=[...tb.rows]; const ncol=Math.max(1,...filas.map(r=>[...r.cells].reduce((a,c)=>a+(c.colSpan||1),0)));
-  const anchoT=rec?Math.round((21-estadoMargenes.left-estadoMargenes.right)*567):ANCHO_TW;
+  const anchoT=tb.parentElement&&tb.parentElement.closest('td,th')?ANCHO_TW:Math.round((21-estadoMargenes.left-estadoMargenes.right)*567);
   let anchos=new Array(ncol).fill(Math.floor(anchoT/ncol));
-  if(memb&&ncol===2) anchos=[1500,ANCHO_TW-1500];
+  if(tb.classList.contains('membrete')&&ncol===2){ const c0=tb.rows[0].cells[0]; anchos=c0&&c0.querySelector('img')?[1500,anchoT-1500]:[anchoT-1500,1500]; }
+  if(tb.classList.contains('acts')&&ncol===5) anchos=[6,20,46,15,13].map(x=>Math.round(anchoT*x/100));
   const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'}, LB={style:D.BorderStyle.SINGLE,size:6,color:'8A94A6'};
   const DB={style:D.BorderStyle.DASHED,size:6,color:'9AA0AA'};
   const bordes=memb?{top:NB,bottom:NB,left:NB,right:NB}:rec?{top:DB,bottom:DB,left:DB,right:DB}:{top:LB,bottom:LB,left:LB,right:LB};
   const rows=[];
-  for(const tr of filas){
+  for(const [ri,tr] of filas.entries()){
     const cells=[]; let k=0;
     for(const td of [...tr.cells]){
       const span=td.colSpan||1, w=anchos.slice(k,k+span).reduce((a,b)=>a+b,0); k+=span;
       let ch=await bloques(D,td,ctx,Math.round(ANCHO_PX*w/ANCHO_TW)-16);
       if(!ch.length) ch=[new D.Paragraph({children:[]})];
       const bg=hex(getComputedStyle(td).backgroundColor);
-      cells.push(new D.TableCell({children:ch,columnSpan:span>1?span:undefined,width:{size:w,type:D.WidthType.DXA},borders:bordes,
+      cells.push(new D.TableCell({children:ch,columnSpan:span>1?span:undefined,width:{size:w,type:D.WidthType.DXA},borders:ibanT&&ri===0?{top:NB,bottom:NB,left:NB,right:NB}:bordes,
         verticalAlign:memb?D.VerticalAlign.CENTER:undefined,
         shading:bg&&bg!=='FFFFFF'?{type:D.ShadingType.CLEAR,color:'auto',fill:bg}:undefined,
         margins:rec?{top:140,bottom:80,left:170,right:170}:{top:60,bottom:60,left:100,right:100}}));
@@ -937,8 +1069,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-12-03-plantillas';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: menú «Plantillas» con la autorización de salidas y excursiones (6 por folio).');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-03-plantillas2';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: nuevas plantillas: nota para las familias, certificado de acuerdo, anexo de ausencia por formación e inscripción de extraescolares.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
