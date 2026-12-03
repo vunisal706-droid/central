@@ -93,6 +93,11 @@ button,select,input{font-family:inherit}
 .hoja table.info td{font-size:9.5pt;padding:3pt 6pt;vertical-align:middle}
 .hoja p.r-hueco{margin:0 0 7pt;font-size:10pt}
 .dlg textarea.pl-area{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font:14px/1.4 inherit;font-family:inherit;resize:vertical}
+.dlg .pl-chk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.dlg .pl-chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.hoja p.bf-txt{font-size:12pt}
+.hoja div.bf p,.hoja div.bf li{font-size:12pt}
+.hoja p.bf-aviso{font-size:12.5pt;background:#fff4e0;border-left:4px solid #e08a00;padding:6pt 9pt}
+.hoja p.bf-doc{font-size:13pt;font-weight:700;background:#eef2fb;border:1px solid #9db1dd;padding:6pt 9pt;text-align:center}
 .dlg select.pl-sel{width:100%;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
 .dlg label.pl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 .dlg .pl-ay{font-size:11.5px;color:var(--gris);margin:2px 0 0}
@@ -691,6 +696,66 @@ const PLANTILLAS=[
         '<p><br></p><p style="text-align:center"><b style="'+AZ+'">¡Bienvenidos a vuestro colegio!</b></p>'+
         '<p style="text-align:right"><i>La Dirección</i></p>';
     } },
+  { id:'bonificacion-familias', nombre:'Bonificación de servicios: qué tiene que traer la familia', ay:'Para cuando sale una incidencia en la bonificación (comedor, aula matinal, extraescolares). Explicado fácil.',
+    campos:[
+      {k:'serv', l:'¿Para qué servicio es la ayuda?', tipo:'chk', op:['comedor','aula matinal','actividades extraescolares'], ob:1},
+      {k:'inc', l:'¿Qué incidencia sale en Séneca?', tipo:'sel', ob:1, op:[
+        'No figuran datos económicos (de algún miembro)',
+        'Obligado a declarar y no presentó la declaración',
+        'Tiene presentadas varias declaraciones',
+        'Algún miembro no ha sido identificado / falta el DNI o NIE',
+        'El número de miembros no coincide con el de Hacienda',
+        'La familia no está de acuerdo con los datos de Hacienda']},
+      {k:'quien', l:'¿Quién tiene que hacerlo?', val:'el padre y la madre', ay:'Por ejemplo: el padre y la madre, la madre, el hermano mayor de 16 años…', ob:1}
+    ],
+    titulo:v=>'Bonificación · qué traer',
+    async html(v){
+      const sv=v.serv.split('|'), servTxt=sv.length===1?sv[0]:sv.slice(0,-1).join(', ')+' y '+sv[sv.length-1];
+      const q=esc(v.quien), i=v.inc, pl=/\sy\s|,/.test(v.quien), traiga=pl?'traigan':'traiga', deq=('de '+q).replace(/^de el /,'del ');
+      const pasosRenta='<p><b>Por internet, con Cl@ve (es lo más rápido):</b></p><ol>'+
+        '<li>Entrad en la web de la <b>Agencia Tributaria</b> (sede.agenciatributaria.gob.es) o en su <b>app</b> del móvil.</li>'+
+        '<li>Pulsad <b>«Todas las gestiones»</b> y después <b>«Certificados»</b>.</li>'+
+        '<li>Elegid <b>«Declaraciones tributarias»</b> y después <b>«IRPF»</b> (certificado de la renta).</li>'+
+        '<li>Entrad con <b>Cl@ve</b>.</li>'+
+        '<li>Elegid el <b>año 2025</b> y descargad el certificado.</li>'+
+        '<li>Imprimidlo, o enviádnoslo, y traedlo al colegio.</li></ol>'+
+        '<p><b>En persona:</b> en la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>. Hay que <b>pedir cita</b> antes y llevar el <b>DNI o NIE</b>.</p>';
+      let que='', cuerpo='';
+      if(i.indexOf('No figuran datos')===0){
+        que='Hacienda no nos ha enviado los datos de lo que ganasteis en el año 2025.';
+        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año 2025 (con las imputaciones)</p>'+pasosRenta+
+          '<p><b>Si en 2025 no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>';
+      } else if(i.indexOf('Obligado')===0){
+        que='Hacienda dice que <b>'+q+'</b> tenía que hacer la <b>declaración de la renta del año 2025</b> y no la hizo.';
+        cuerpo='<p>Esto <b>solo se puede arreglar en Hacienda</b>: hay que presentar esa declaración.</p>'+
+          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b> (por internet, en su app o por teléfono).</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Presentad la declaración de la renta de 2025.</li><li>Cuando esté hecha, <b>avisad al colegio</b>.</li></ol>'+
+          '<p>Tened en cuenta que Hacienda tarda unos días en tener la declaración lista.</p>';
+      } else if(i.indexOf('Tiene presentadas')===0){
+        que='Hacienda tiene <b>más de una declaración de la renta</b> de 2025 <b>'+deq+'</b>, y no sabemos cuál vale.';
+        cuerpo='<p>Necesitamos que <b>'+q+'</b> '+traiga+' este papel:</p><p class="bf-doc">📄 Certificado de la renta del año 2025</p>'+pasosRenta;
+      } else if(i.indexOf('Algún miembro')===0){
+        que='No hemos podido comprobar la identidad <b>'+deq+'</b>.';
+        cuerpo='<p>Necesitamos que traigáis:</p><p class="bf-doc">📄 Fotocopia del DNI o del NIE '+deq+' (por las dos caras)</p>'+
+          '<p><b>Importante:</b> tiene que ser el <b>DNI o el NIE</b>. El <b>pasaporte no vale</b> para esta ayuda.</p>'+
+          '<p>Si no tenéis NIE, hay que pedirlo en la Oficina de Extranjería o en la Policía Nacional. Si no sabéis cómo, preguntadnos.</p>';
+      } else if(i.indexOf('El número de miembros')===0){
+        que='Las personas que nos dijisteis que viven en casa <b>no coinciden</b> con las que tiene Hacienda.';
+        cuerpo='<p>Necesitamos que traigáis:</p><p class="bf-doc">📄 Volante o certificado de empadronamiento colectivo</p>'+
+          '<p>Es un papel del <b>Ayuntamiento de Santa Fe</b> donde salen <b>todas las personas que viven en vuestra casa</b>. Se pide en el Ayuntamiento con el DNI o NIE. Decid que es el <b>«colectivo»</b>, el que salen todos.</p>'+
+          '<p>Traed también el <b>libro de familia</b> (o el papel del Registro Civil donde salen los hijos).</p>';
+      } else {
+        que='Nos habéis dicho que <b>no estáis de acuerdo</b> con los datos de dinero que tiene Hacienda.';
+        cuerpo='<p>El colegio puede pedir que se vuelvan a consultar los datos, pero <b>quien tiene que arreglarlo es Hacienda</b>.</p>'+
+          '<p><b>Qué tenéis que hacer:</b></p><ol><li>Pedid cita en la <b>Agencia Tributaria</b>.</li><li>Id a la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>, con el <b>DNI o NIE</b>.</li><li>Explicad que los datos de la renta de 2025 no están bien.</li><li>Cuando lo hayan arreglado, <b>avisad al colegio</b>.</li></ol>';
+      }
+      return await membreteHTML()+
+        '<h1 style="text-align:center">Ayuda de '+esc(servTxt)+'</h1>'+
+        '<p style="text-align:center"><i>Qué tenéis que traer al colegio</i></p><p><br></p>'+
+        '<p class="bf-txt">Hola. Hemos revisado vuestra petición de ayuda para '+esc(servTxt)+'. Para poder dárosla, falta una cosa:</p>'+
+        '<p class="bf-aviso">'+que+'</p><div class="bf">'+cuerpo+'</div>'+
+        '<p class="bf-txt"><b>Si no sabéis cómo hacerlo, venid al colegio y os ayudamos.</b></p><p><br></p>'+
+        '<p style="text-align:right"><i>La Dirección</i></p>';
+    } },
   { id:'inscripcion-extraescolares', nombre:'Hoja de inscripción de actividades extraescolares', ay:'Con tabla de actividades, condiciones, datos y cuenta bancaria. Cabe en un folio.',
     campos:[
       {k:'curso', l:'Curso escolar', ph:'2026/27', ob:1},
@@ -739,6 +804,7 @@ function campoHTML(c){
   const val=typeof c.val==='function'?c.val():(c.val||''), ph=c.ph?' placeholder="Ej.: '+esc(c.ph)+'"':'';
   let h;
   if(c.tipo==='area') h='<textarea id="pl-'+c.k+'" class="pl-area" style="height:'+(c.alto||80)+'px"'+ph+'>'+esc(val)+'</textarea>';
+  else if(c.tipo==='chk') h='<div id="pl-'+c.k+'" class="pl-chk">'+c.op.map(o=>'<label><input type="checkbox" value="'+esc(o)+'"> '+esc(o)+'</label>').join('')+'</div>';
   else if(c.tipo==='sel') h='<select id="pl-'+c.k+'" class="pl-sel">'+c.op.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>';
   else h='<input type="text" id="pl-'+c.k+'" value="'+esc(val)+'"'+ph+'>';
   return '<label class="pl" for="pl-'+c.k+'">'+esc(c.l)+'</label>'+h+(c.ay?'<p class="pl-ay">'+esc(c.ay)+'</p>':'');
@@ -750,8 +816,8 @@ function formPlantilla(t){
   $('pl-'+t.campos[0].k).focus();
   $('pl-atras').addEventListener('click',abrirPlantillas);
   $('pl-ok').addEventListener('click',async()=>{
-    const v={}; for(const c of t.campos){ const x=$('pl-'+c.k).value.trim(); v[c.k]=c.tipo==='area'?x:x.replace(/\.$/,''); }
-    const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; $('pl-'+falta.k).focus(); return; }
+    const v={}; for(const c of t.campos){ if(c.tipo==='chk'){ v[c.k]=[...$('pl-'+c.k).querySelectorAll('input:checked')].map(x=>x.value).join('|'); continue; } const x=$('pl-'+c.k).value.trim(); v[c.k]=c.tipo==='area'?x:x.replace(/\.$/,''); }
+    const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; const fx=$('pl-'+falta.k); (fx.querySelector('input')||fx).focus(); return; }
     try{ const html=await t.html(v); await guardar();
       const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:t.id==='bienvenida-familias'?{top:1.5,right:1.8,bottom:1.3,left:1.8}:{...MARGEN_DEF};
       cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:m,mod:Date.now()});
@@ -1113,8 +1179,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-12-03-bienvenida';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: plantilla «Carta de bienvenida a familias nuevas» en el menú Plantillas.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-03-bonificacion';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: plantilla «Bonificación de servicios: qué tiene que traer la familia» en el menú Plantillas.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
