@@ -553,6 +553,25 @@ const hueco=(t,n)=>t?esc(t):'_'.repeat(n||30);
 async function membreteHTML(){ const u=await logoData();
   return '<table class="membrete"><tbody><tr><td style="width:16%"><img src="'+u+'" alt="" style="width:70px"></td><td><p><span style="font-size:14pt"><b>CEIP Capitulaciones de Santa Fe</b></span></p><p><span style="font-size:9.5pt;color:#555555">Santa Fe (Granada) · Código de centro 18008853</span></p></td></tr></tbody></table>'; }
 const seisPorFolio=celda=>{ const f='<tr><td>'+celda+'</td><td>'+celda+'</td></tr>'; return '<table class="recorte"><tbody>'+f+f+f+'</tbody></table><p><br></p>'; };
+function declaracionSinIngresosHTML(anio, servTxt){
+  const L='_'.repeat(52), C='_'.repeat(24);
+  return '<h1 style="text-align:center">DECLARACIÓN RESPONSABLE</h1>'+
+    '<p style="text-align:center"><b>de no haber tenido ingresos en el año '+esc(anio)+'</b></p>'+
+    '<p style="text-align:center"><i>Para la solicitud de gratuidad o bonificación de '+esc(servTxt)+'</i></p><p><br></p>'+
+    '<p class="r-hueco">D./D.ª '+L+'</p>'+
+    '<p class="r-hueco">con DNI/NIE '+C+' , mayor de 16 años,</p>'+
+    '<p class="r-hueco">que es '+C+' (padre, madre, hermano/a…) del alumno o la alumna</p>'+
+    '<p class="r-hueco">'+L+' , curso ________,</p>'+
+    '<p class="r-hueco">matriculado/a en el CEIP Capitulaciones de Santa Fe (Granada),</p><p><br></p>'+
+    '<p style="text-align:center"><b>DECLARA BAJO SU RESPONSABILIDAD:</b></p>'+
+    '<p style="text-align:justify">1. Que durante el año <b>'+esc(anio)+'</b> no ha percibido ningún tipo de ingreso: ni sueldos o salarios, ni pensiones, prestaciones o subsidios, ni rendimientos de cuentas, alquileres o actividades económicas, ni ganancias patrimoniales.</p>'+
+    '<p style="text-align:justify">2. Que, por ello, no estaba obligado/a a presentar la declaración del IRPF de ese año.</p>'+
+    '<p style="text-align:justify">3. Que conoce que, según el artículo 25.3 de la Orden de 17 de abril de 2017, no tendrá derecho a la bonificación si se comprueba que alguno de los datos aportados es falso.</p>'+
+    '<p><br></p><p>Y para que así conste, firma la presente declaración.</p><p><br></p>'+
+    '<p style="text-align:center">En Santa Fe, a ______ de ____________________ de ________</p><p><br></p><p><br></p><p><br></p>'+
+    '<p style="text-align:center">Fdo.: ______________________________________</p>'+
+    '<p><br></p><p style="text-align:center"><span style="font-size:9pt;color:#555555"><i>Debe rellenarla y firmarla cada persona mayor de 16 años de la familia que no haya tenido ingresos (una hoja por persona).</i></span></p>';
+}
 const PLANTILLAS=[
   { id:'autorizacion-salida', nombre:'Autorización de salidas / excursiones', ay:'6 autorizaciones por folio A4 para recortar, en lenguaje sencillo.',
     campos:[
@@ -721,11 +740,12 @@ const PLANTILLAS=[
         '<li>Elegid el <b>año '+A+'</b> y descargad el certificado.</li>'+
         '<li>Imprimidlo, o enviádnoslo, y traedlo al colegio.</li></ol>'+
         '<p><b>En persona:</b> en la oficina de Hacienda de Granada, <b>Avenida de la Constitución, 1</b>. Hay que <b>pedir cita</b> antes y llevar el <b>DNI o NIE</b>.</p>';
-      let que='', cuerpo='';
+      let que='', cuerpo='', conDecl=false;
       if(i.indexOf('No figuran datos')===0){
         que='Hacienda no le ha enviado a la Junta los datos de lo que ganasteis en el año '+A+'.';
         cuerpo='<p>Para arreglarlo, <b>'+q+'</b> '+(pl?'tienen':'tiene')+' que traer al colegio este papel:</p><p class="bf-doc">📄 Certificado de la renta del año '+A+' (con las imputaciones)</p>'+pasosRenta+
-          '<p><b>Si en '+A+' no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>';
+          '<p><b>Si en '+A+' no trabajasteis ni cobrasteis nada</b>, pedidlo igual. Os darán un certificado que dice que no hicisteis la renta, y ese papel también nos vale.</p>'+
+          '<p><b>Solo si no podéis conseguir el certificado</b>, rellenad y firmad la <b>declaración responsable</b> de la hoja siguiente.</p>'; conDecl=true;
       } else if(i.indexOf('Obligado')===0){
         que='Hacienda dice que <b>'+q+'</b> tenía que hacer la <b>declaración de la renta del año '+A+'</b> y no la hizo.';
         cuerpo='<p>Esto <b>solo se puede arreglar en Hacienda</b>: hay que presentar esa declaración.</p>'+
@@ -755,8 +775,16 @@ const PLANTILLAS=[
         '<p class="bf-txt">Hola. Habéis pedido ayuda para '+esc(servTxt)+'. Quien decide si os corresponde la ayuda, y cuánta, es la <b>Junta de Andalucía</b>, con los datos que le envía <b>Hacienda</b>. Para que la Junta pueda estudiar vuestra petición, falta una cosa:</p>'+
         '<p class="bf-aviso">'+que+'</p><div class="bf">'+cuerpo+'</div>'+
         '<p class="bf-txt">Cuando lo traigáis, el colegio lo pasará a la Junta.</p><p><br></p>'+
-        '<p style="text-align:right"><i>La Dirección</i></p>';
+        '<p style="text-align:right"><i>La Dirección</i></p>'+
+        (conDecl?'<div class="salto" contenteditable="false"><span>Salto de página</span></div>'+declaracionSinIngresosHTML(A,servTxt):'');
     } },
+  { id:'declaracion-sin-ingresos', nombre:'Declaración responsable de no haber tenido ingresos', ay:'La rellena y firma la familia (sin logo del cole). Para la bonificación de servicios, cuando no hay datos de renta.',
+    campos:[
+      {k:'serv', l:'¿Para qué servicio es la ayuda?', tipo:'chk', op:['comedor','aula matinal','actividades extraescolares'], ob:1},
+      {k:'anio', l:'Año de la renta que se mira', val:()=>{const d=new Date();return String(d.getFullYear()-(d.getMonth()>=7?1:2));}, ay:'Sale solo según el curso. Cámbialo si hace falta.', ob:1}
+    ],
+    titulo:v=>'Declaración sin ingresos '+v.anio,
+    async html(v){ const sv=v.serv.split('|'), servTxt=sv.length===1?sv[0]:sv.slice(0,-1).join(', ')+' y '+sv[sv.length-1]; return declaracionSinIngresosHTML(v.anio,servTxt); } },
   { id:'inscripcion-extraescolares', nombre:'Hoja de inscripción de actividades extraescolares', ay:'Con tabla de actividades, condiciones, datos y cuenta bancaria. Cabe en un folio.',
     campos:[
       {k:'curso', l:'Curso escolar', ph:'2026/27', ob:1},
@@ -820,7 +848,7 @@ function formPlantilla(t){
     const v={}; for(const c of t.campos){ if(c.tipo==='chk'){ v[c.k]=[...$('pl-'+c.k).querySelectorAll('input:checked')].map(x=>x.value).join('|'); continue; } const x=$('pl-'+c.k).value.trim(); v[c.k]=c.tipo==='area'?x:x.replace(/\.$/,''); }
     const falta=t.campos.find(c=>c.ob&&!v[c.k]); if(falta){ $('pl-err').textContent='Falta: '+falta.l; const fx=$('pl-'+falta.k); (fx.querySelector('input')||fx).focus(); return; }
     try{ const html=await t.html(v); await guardar();
-      const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:t.id==='bienvenida-familias'?{top:1.5,right:1.8,bottom:1.3,left:1.8}:{...MARGEN_DEF};
+      const m=t.id==='autorizacion-salida'||t.id==='nota-familias'?{top:1,right:1,bottom:1,left:1}:t.id==='inscripcion-extraescolares'?{top:1.2,right:1.5,bottom:1,left:1.5}:t.id==='bienvenida-familias'?{top:1.5,right:1.8,bottom:1.3,left:1.8}:t.id==='bonificacion-familias'||t.id==='declaracion-sin-ingresos'?{top:1.8,right:2,bottom:1.5,left:2}:{...MARGEN_DEF};
       cargar({id:nuevoId(),titulo:t.titulo(v),html,hf:{header:'',footer:''},margenes:m,mod:Date.now()});
       await guardar(); cerrar(); aviso('Documento creado con la plantilla');
     }catch(e){ $('pl-err').textContent='No se ha podido crear: '+(e&&e.message||e); }
@@ -1180,8 +1208,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-12-03-bonificacion';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: plantilla «Bonificación de servicios: qué tiene que traer la familia» en el menú Plantillas.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-04-declaracion';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: plantilla «Declaración responsable de no haber tenido ingresos» (también va con la nota de bonificación).');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
