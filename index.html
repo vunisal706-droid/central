@@ -436,7 +436,7 @@ a.kpi{color:inherit;transition:box-shadow .15s ease}
     <h3 id="titNov">✨ Novedades de Capitoolappciones</h3>
     <p class="sub">Novedades:</p>
     <ul>
-      <li>🖨️ Nueva herramienta <b>Taller 3D</b>: crea archivos para la impresora 3D del cole (medalla Héroes de cada día, llaveros, carteles, regletas…).</li>
+      <li>🧰 Nueva herramienta <b>Caja de Conducta</b>: qué hacer ante una conducta difícil en Infantil y Primaria, con fichas y materiales para imprimir.</li>
     </ul>
     <div class="botones"><button class="btn prim" id="btnNovOk">Entendido</button></div>
   </div>
@@ -471,6 +471,7 @@ const I = {
   horario:'<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M9 9.5v11M14.5 9.5v11M3.5 15h17"/><path d="M8 2.5v4M16 2.5v4"/>',
   impresora3d:'<path d="M4 4h16v3H4z"/><path d="M5 7v13h14V7"/><path d="M12 7v4"/><path d="M10 11h4l-1 2h-2z"/><path d="M8 18h8l-1-3H9z"/>',
   chanelas:'<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3-3h-4"/><path d="M6.5 10h.01M9.5 10h.01M12.5 10h.01"/>',
+  conducta:'<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M4 6l1-2.5h5L11 6"/><path d="M7.5 10.5h3M13.5 10.5h3"/><path d="M8 17h8M8 14h5"/>',
   chev:'<path d="m9 6 6 6-6 6"/>'
 };
 const svg = (k, cls='ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
@@ -521,6 +522,8 @@ const APPS = [
    desc:'Actividades para el aula de Pedagogía Terapéutica: grafía, lectura, fonología, números y funciones ejecutivas'},
   {id:'refuerzo', nom:'Gestor de Refuerzo', corto:'Refuerzo', ic:'refuerzo', cat:'alumnado', url:'https://vunisal706-droid.github.io/refuerzo/',
    desc:'Programas de refuerzo, programación por días, sesiones de hoy, evaluación e informes'},
+  {id:'conducta', nom:'Caja de Conducta', corto:'Conducta', ic:'conducta', cat:'alumnado', url:'https://vunisal706-droid.github.io/caja/',
+   desc:'Qué hacer ante una conducta difícil en Infantil y Primaria: situaciones, fichas paso a paso y materiales para imprimir'},
   {id:'convive', nom:'ConVive', corto:'ConVive', ic:'sociograma', cat:'alumnado', url:'https://vunisal706-droid.github.io/convivencia/',
    desc:'Sociograma del grupo: relaciones, alumnado aislado y propuestas de agrupamiento'},
   {id:'web', nom:'Web del cole', corto:'Web del cole', ic:'web', cat:'web', url:'https://colegiocapitulaciones.com/',
@@ -553,7 +556,7 @@ function fila(a){
 
 /* ---------- Acciones rápidas ---------- */
 const MAX_RAP = 99;
-const ORDEN_INICIO = ['teletrabajo','sda','registro','parte','gestorevalu','agora','refuerzo','convive','resolucion','podcast','pdfword','aulapt','tablon','agenda','horario','programas','pcentro','capiguia','web','portal'];
+const ORDEN_INICIO = ['teletrabajo','sda','registro','parte','conducta','gestorevalu','agora','refuerzo','convive','resolucion','podcast','pdfword','aulapt','tablon','agenda','horario','programas','pcentro','capiguia','web','portal'];
 const POR_DEFECTO = [...ORDEN_INICIO, ...APPS.map(a=>a.id).filter(id=>!ORDEN_INICIO.includes(id))];
 // Se guarda lo que se OCULTA: por defecto salen todas las apps (también las nuevas que se añadan)
 let ocultas = ls.get('capi-ocultas', []).filter(id=>porId[id]);
@@ -899,7 +902,7 @@ document.getElementById('campana').onclick = ()=>{
 document.getElementById('tablon').addEventListener('click', e=>{ if (e.target.closest('a')) marcarVistos(); });
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'capi-novedades-seneca-v28';
+const NOV = 'capi-novedades-seneca-v29';
 const veloNov = document.getElementById('veloNov');
 if(!ls.get(NOV,false)) setTimeout(()=>veloNov.classList.add('abierto'), 500);
 document.getElementById('btnNovOk').onclick = ()=>{ ls.set(NOV,true); veloNov.classList.remove('abierto'); };
