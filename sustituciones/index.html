@@ -667,6 +667,10 @@ function normalizar() {
     Object.values(D.cuadrante).forEach(c => (c || []).forEach(it => { if (it.cat === 'direccion' && /zts$/.test(it.p)) it.cat = 'zts'; }));
     D.parches.push('zts-antes-dir'); cambio = true;
   }
+  if (!D.parches.includes('silvia-x2-sin-cc')) {   // miércoles 10:30-11:00 Silvia no tiene coordinación de ciclo (la tiene de 11:00 a 12:00)
+    D.cuadrante.X2 = (D.cuadrante.X2 || []).filter(i => i.p !== 'silvia');
+    D.parches.push('silvia-x2-sin-cc'); cambio = true;
+  }
   if (cambio) db.ref('sustituciones/datos').set(D).catch(() => { });
 }
 const TR_CLASE = () => D.tramos.map((t, i) => i).filter(i => i !== 5);   // sin recreo
@@ -713,7 +717,7 @@ function pintarDia() {
     if (!todo) toast('Ahora toca las horas en que falta.');
   });
   $('#buscaPer').oninput = filtrar; filtrar(); contar();
-  try { if (localStorage.getItem('sust-nov') !== '26') { localStorage.setItem('sust-nov', '26'); toast('✨ Novedad: modo demostración y PDF compartido siempre sin enlace.', 6000); } } catch (e) { }
+  try { if (localStorage.getItem('sust-nov') !== '27') { localStorage.setItem('sust-nov', '27'); toast('✨ Novedad: Silvia ya no sale disponible el miércoles de 10:30 a 11:00.', 6000); } } catch (e) { }
   $('#estadoDia').textContent = guardado ? '✅ Este día ya está guardado (por ' + (guardado.por || '') + '). Si lo vuelves a guardar, se sustituye.' : '';
   $('#recreoTxt').value = guardado ? guardado.recreo || '' : '';
   if (guardado) { propuesta = guardado.asignaciones || []; pintarResultado(); } else $('#cardRes').classList.add('oculto');
