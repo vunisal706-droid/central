@@ -728,7 +728,7 @@ function pintarDia() {
     if (!todo) toast('Ahora toca las horas en que falta.');
   });
   $('#buscaPer').oninput = filtrar; filtrar(); contar();
-  try { if (localStorage.getItem('sust-nov') !== '28') { localStorage.setItem('sust-nov', '28'); toast('✨ Novedad: el cuadrante sale ordenado según el orden de sustituciones establecido.', 6000); } } catch (e) { }
+  try { if (localStorage.getItem('sust-nov') !== '29') { localStorage.setItem('sust-nov', '29'); toast('✨ Novedad: si el tutor o la tutora libre está en su R55, no va primero a su curso; se sigue el orden normal.', 6000); } } catch (e) { }
   $('#estadoDia').textContent = guardado ? '✅ Este día ya está guardado (por ' + (guardado.por || '') + '). Si lo vuelves a guardar, se sustituye.' : '';
   $('#recreoTxt').value = guardado ? guardado.recreo || '' : '';
   if (guardado) { propuesta = guardado.asignaciones || []; pintarResultado(); } else $('#cardRes').classList.add('oculto');
@@ -826,11 +826,13 @@ function esDeGrupo(t, grupo) {
   return /^inf/i.test(grupo) ? new RegExp('inf\\.?\\s*' + d + '(?!\\d)', 'i').test(t) : !/\binf/i.test(t) && new RegExp('(^|\\D)' + d + '\\s*º').test(t);
 }
 let porEtapa = false;   // con 2 o más bajas el mismo día: Infantil cubre Infantil y Primaria cubre Primaria
+// El tutor o la tutora libre se queda con su grupo, salvo que ese tramo sea su R55: entonces se sigue el orden normal
+const enR55 = (dia, ti, p) => (D.cuadrante[dia + ti] || []).some(i => i.p === p && i.cat === 'r55');
 function candidatos(dia, ti, faltanEn, usados, grupo, cuentas, pref) {
   const items = (D.cuadrante[dia + ti] || []).filter(it => !faltanEn.has(it.p) && !usados.has(it.p));
   const vistos = new Set(), out = [];
   items.forEach(it => { if (vistos.has(it.p)) return; vistos.add(it.p); out.push(it); });
-  const tut = tutorDe(grupo);
+  const tut0 = tutorDe(grupo), tut = tut0 && !enR55(dia, ti, tut0) ? tut0 : null;
   const pos = new Map(out.map((it, i) => [it, i]));   // orden de la casilla del cuadrante
   return out.sort((a, b) => ((b.p === tut) - (a.p === tut)) || ((b.p === pref) - (a.p === pref)) || (a.cat === 'r55' && b.cat === 'r55' ? (cuentasR[a.p] || 0) - (cuentasR[b.p] || 0) : 0)   // R55: se alterna, primero quien menos ha sustituido
     || ((a.cat === 'direccion') - (b.cat === 'direccion'))   // Dirección, Jefatura y Secretaría siempre al final
@@ -867,7 +869,7 @@ $('#btnCalcular').onclick = () => {
     });
     // Si el tutor o la tutora del grupo está libre en ese tramo, se queda con su grupo y no cubre otros
     const enCuadrante = new Set((D.cuadrante[dia + ti] || []).map(i => i.p));
-    const reservados = new Set(necesidades.map(n => tutorDe(n.grupo)).filter(t => t && enCuadrante.has(t) && !faltanEn.has(t)));
+    const reservados = new Set(necesidades.map(n => tutorDe(n.grupo)).filter(t => t && enCuadrante.has(t) && !faltanEn.has(t) && !enR55(dia, ti, t)));
     necesidades.sort((x, y) => ((y.grupo === 'TEA') - (x.grupo === 'TEA')) || (reservados.has(tutorDe(y.grupo)) - reservados.has(tutorDe(x.grupo))) || ((etapaGrupo(x.grupo) === 'inf') - (etapaGrupo(y.grupo) === 'inf')));
     // Si en un grupo con ausencia hay refuerzo puntual en ese tramo, va esa persona a ese grupo
     const pref = {}, prefUsados = new Set();
@@ -1108,7 +1110,7 @@ async function pdfCuadrante() {
   // Reglas
   const regla = (t, b) => ({ text: [{ text: '• ', color: C.azul2, bold: true }, { text: t, bold: true }, { text: ' ' + b, color: C.texto }], fontSize: 6.9, margin: [0, 0, 0, 1.5] });
   content.push({ columns: [
-    { width: '*', stack: [regla('Tutor/a libre:', 'si está libre, se queda con su grupo.'), regla('Refuerzo en el grupo:', 'el refuerzo puntual de ese grupo va a ese grupo.')] },
+    { width: '*', stack: [regla('Tutor/a libre:', 'si está libre, se queda con su grupo (salvo en su R55).'), regla('Refuerzo en el grupo:', 'el refuerzo puntual de ese grupo va a ese grupo.')] },
     { width: '*', stack: [regla('Dos o más bajas:', 'se respeta el orden; Infantil a Infantil si le toca.'), regla('Aula TEA:', 'Lorena (AL); si no está o es jueves, Víctor.')] },
     { width: '*', stack: [regla('R55:', 'se alterna entre quienes la tienen.'), regla('Dirección:', 'misma línea, se alternan; sin administrativa, queda alguien.')] }],
     columnGap: 12, margin: [0, 5, 0, 0] });
