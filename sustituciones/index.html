@@ -671,7 +671,18 @@ function normalizar() {
     D.cuadrante.X2 = (D.cuadrante.X2 || []).filter(i => i.p !== 'silvia');
     D.parches.push('silvia-x2-sin-cc'); cambio = true;
   }
+  if (ordenarCasillas()) cambio = true;   // cada casilla, según el orden de sustituciones establecido
   if (cambio) db.ref('sustituciones/datos').set(D).catch(() => { });
+}
+function ordenarCasillas() {   // orden estable: paso del orden de sustituciones; dentro del mismo paso, como estaba
+  let cambio = false;
+  const idx = cat => { const i = (D.orden || []).findIndex(o => o[0] === cat); return i < 0 ? 99 : i; };
+  Object.keys(D.cuadrante || {}).forEach(k => {
+    const c = D.cuadrante[k] || [], antes = c.map(i => i.p + '|' + i.cat).join();
+    const n = c.map((it, j) => [it, j]).sort((a, b) => idx(a[0].cat) - idx(b[0].cat) || a[1] - b[1]).map(x => x[0]);
+    if (n.map(i => i.p + '|' + i.cat).join() !== antes) { D.cuadrante[k] = n; cambio = true; }
+  });
+  return cambio;
 }
 const TR_CLASE = () => D.tramos.map((t, i) => i).filter(i => i !== 5);   // sin recreo
 const nombre = id => (D.personas.find(p => p.id === id) || { nombre: id }).nombre;
@@ -717,7 +728,7 @@ function pintarDia() {
     if (!todo) toast('Ahora toca las horas en que falta.');
   });
   $('#buscaPer').oninput = filtrar; filtrar(); contar();
-  try { if (localStorage.getItem('sust-nov') !== '27') { localStorage.setItem('sust-nov', '27'); toast('✨ Novedad: Silvia ya no sale disponible el miércoles de 10:30 a 11:00.', 6000); } } catch (e) { }
+  try { if (localStorage.getItem('sust-nov') !== '28') { localStorage.setItem('sust-nov', '28'); toast('✨ Novedad: el cuadrante sale ordenado según el orden de sustituciones establecido.', 6000); } } catch (e) { }
   $('#estadoDia').textContent = guardado ? '✅ Este día ya está guardado (por ' + (guardado.por || '') + '). Si lo vuelves a guardar, se sustituye.' : '';
   $('#recreoTxt').value = guardado ? guardado.recreo || '' : '';
   if (guardado) { propuesta = guardado.asignaciones || []; pintarResultado(); } else $('#cardRes').classList.add('oculto');
@@ -824,6 +835,7 @@ function candidatos(dia, ti, faltanEn, usados, grupo, cuentas, pref) {
   return out.sort((a, b) => ((b.p === tut) - (a.p === tut)) || ((b.p === pref) - (a.p === pref)) || (a.cat === 'r55' && b.cat === 'r55' ? (cuentasR[a.p] || 0) - (cuentasR[b.p] || 0) : 0)   // R55: se alterna, primero quien menos ha sustituido
     || ((a.cat === 'direccion') - (b.cat === 'direccion'))   // Dirección, Jefatura y Secretaría siempre al final
     || (a.cat === 'direccion' && b.cat === 'direccion' ? ((cuentasDir[a.p] || 0) - (cuentasDir[b.p] || 0)) || ((a.p === 'victor') - (b.p === 'victor')) : 0)   // se alternan; a igualdad, Víctor el último
+    || ordenIdx(a.cat) - ordenIdx(b.cat)   // orden de sustituciones establecido
     || pos.get(a) - pos.get(b)
     || (esDeGrupo(b.t, grupo) - esDeGrupo(a.t, grupo))
     || (cuentas[a.p] || 0) - (cuentas[b.p] || 0)
@@ -1041,6 +1053,7 @@ function detalleCu(it) {
   return t.trim();
 }
 async function pdfCuadrante() {
+  ordenarCasillas();
   toast('Preparando el cuadrante…');
   await pdfmakeListo();
   const img = await logoData();
@@ -1128,6 +1141,7 @@ function pintarOrden() {
 function selPersona(v, attr) { return `<select ${attr}><option value="">—</option>${D.personas.map(p => `<option value="${p.id}" ${p.id === v ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>`; }
 function selCat(v, attr) { return `<select ${attr}>${D.orden.map((o, i) => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${i + 1}º ${esc(o[1])}</option>`).join('')}</select>`; }
 function pintarCuadrante() {
+  ordenarCasillas();
   const dias = ['L', 'M', 'X', 'J', 'V'];
   $('#cuTabla').innerHTML = `<tr><th>Tramo</th>${dias.map(d => `<th>${DIAS_N[d]}</th>`).join('')}</tr>` + TR_CLASE().map(ti => `<tr><td><b>${D.tramos[ti]}</b></td>${dias.map(d => {
     const k = d + ti, its = D.cuadrante[k] || [];
@@ -1159,7 +1173,7 @@ function pintarPersonal() {
   document.querySelectorAll('[data-pedel]').forEach(b => b.onclick = () => { const p = D.personas[+b.dataset.pedel]; if (!confirm('¿Quitar a ' + p.nombre + '?')) return; D.personas.splice(+b.dataset.pedel, 1); pintarDatos(); });
 }
 $('#btnAddPer').onclick = () => { const n = prompt('Nombre de la persona:'); if (!n) return; D.personas.push({ id: 'p' + Date.now().toString(36), nombre: n, tipo: 'tutor', grupo: '' }); pintarDatos(); };
-$('#btnGuardarDatos').onclick = async () => { await guardarDatos('Horarios y cuadrante guardados'); pintarDia(); };
+$('#btnGuardarDatos').onclick = async () => { ordenarCasillas(); pintarCuadrante(); await guardarDatos('Horarios y cuadrante guardados'); pintarDia(); };
 $('#btnExport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' })); a.download = 'sustituciones-datos.json'; a.click(); };
 async function importar(file) {
   try {
