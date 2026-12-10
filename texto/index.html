@@ -173,6 +173,7 @@ body.sin-regla .reglaH,body.sin-regla .reglaV{display:none}
 <div class="menu">
   <button id="m-nuevo">📄 Nuevo</button>
   <button id="m-plant">📋 Plantillas</button>
+  <button id="m-familias" title="Convertir el texto en un comunicado para las familias, traducido, con CapitIA">🌍 Comunicado a familias</button>
   <button id="m-abrir">📂 Abrir (Word, texto…)</button>
   <button id="m-docs">🗂️ Mis documentos</button>
   <button id="m-docx">⬇️ Guardar como Word</button>
@@ -855,6 +856,15 @@ function formPlantilla(t){
   });
 }
 $('m-plant').addEventListener('click',abrirPlantillas);
+$('m-familias').addEventListener('click',()=>{
+  let t='';
+  try{ const s=window.getSelection(); if(s&&s.rangeCount&&hoja.contains(s.anchorNode)) t=s.toString().trim(); }catch(e){}
+  if(!t){ const c=hoja.cloneNode(true); c.querySelectorAll('[data-cap-hf],.salto').forEach(x=>x.remove()); t=(c.innerText||c.textContent||'').trim(); }
+  t=t.replace(/\n{3,}/g,'\n\n').slice(0,1800);
+  const u='https://vunisal706-droid.github.io/capitia/'+(t?'?mensaje='+encodeURIComponent(t):'')+'#comunicados';
+  window.open(u,'_blank','noopener');
+  aviso(t?'Se abre CapitIA con tu texto para hacer el comunicado traducido.':'Se abre CapitIA: escribe allí lo que quieres comunicar.');
+});
 function cargarScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('No se ha podido cargar '+src)); document.head.appendChild(s); }); }
 function sanear(html){
   const d=new DOMParser().parseFromString(String(html||''),'text/html');
@@ -1208,8 +1218,8 @@ window.addEventListener('resize',paginarLuego);
 hoja.addEventListener('load',e=>{if(e.target.tagName==='IMG')paginarLuego();},true);
 
 /* Aviso de novedades: una sola vez por dispositivo */
-(function(){var K='capitexto-novedad',ID='2026-12-04-declaracion';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){aviso('Novedad: plantilla «Declaración responsable de no haber tenido ingresos» (también va con la nota de bonificación).');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
+(function(){var K='capitexto-novedad',ID='2026-12-10-familias';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){aviso('Novedad: botón «Comunicado a familias». Convierte tu texto (o lo que selecciones) en un aviso traducido con CapitIA.');clearTimeout(aviso._t);aviso._t=setTimeout(function(){$('aviso').classList.remove('v')},7000);},900);})();
 
 // ═════ Reglas para ajustar márgenes (como en Word) ═════
 (function(){
