@@ -1,2 +1,5 @@
-{"name":"Héroes de cada día · CEIP Capitulaciones","short_name":"Héroes","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#24399c","lang":"es",
- "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{"id":"./","name":"Héroes de cada día · CEIP Capitulaciones","short_name":"Héroes","description":"Las fotos de los dos héroes del mes, con nombre y curso, para recortar y pegar en el mural",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#ffffff","theme_color":"#24399c","lang":"es",
+ "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

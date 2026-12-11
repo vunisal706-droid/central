@@ -7,7 +7,10 @@
 <meta name="theme-color" content="#24399c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Héroes">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -50,6 +53,8 @@ input[type=range]{flex:1;accent-color:var(--brand)}
 .ayuda{color:var(--muted);font-size:.85rem;margin:10px 2px 0;font-weight:600}
 #msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--brand-d);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
 #msg.on{opacity:1;transform:translateX(-50%)}
+.instalar{margin-left:auto;border:0;cursor:pointer;font:800 .95rem Nunito;color:#fff;background:linear-gradient(135deg,#3b5bdb,#24399c);padding:9px 15px;border-radius:11px;box-shadow:0 3px 10px rgba(36,57,156,.25);display:none}
+.instalar+.volver{margin-left:0}
 .volver{margin-left:auto;text-decoration:none;font-weight:800;color:var(--brand-d);background:#fff;padding:8px 14px;border-radius:11px;box-shadow:0 3px 10px rgba(31,42,68,.08)}
 </style>
 </head>
@@ -57,6 +62,7 @@ input[type=range]{flex:1;accent-color:var(--brand)}
 <header>
   <img src="logo.png" alt="Logo del CEIP Capitulaciones">
   <div><h1>Héroes de cada día</h1><p>Las fotos de los dos héroes en un A4 horizontal, para recortar por la mitad</p></div>
+  <button class="instalar" id="instalar">📲 Instalar app</button>
   <a class="volver" href="../">← Capitoolappciones</a>
 </header>
 
@@ -101,8 +107,8 @@ input[type=range]{flex:1;accent-color:var(--brand)}
 
 <script>
 /* ---------- Aviso de novedades (una vez por dispositivo) ---------- */
-(function(){var K='heroes-novedad',ID='2026-12-11-v2';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){toast('✂️ Novedad: fotos mucho más grandes, sin letrero, para recortar el folio por la mitad.',5000)},800);})();
+(function(){var K='heroes-novedad',ID='2026-12-11-v3';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){toast('📲 Novedad: ya puedes instalar la app con el botón «Instalar app».',5000)},800);})();
 
 const $=s=>document.querySelector(s);
 function toast(t,ms){const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),ms||2600)}
@@ -254,6 +260,16 @@ dibujar();
 
 /* ---------- PWA ---------- */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
+let aviso=null;const bIns=$('#instalar');
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;if(!instalada())bIns.style.display='block'});
+if(esIOS&&!instalada())bIns.style.display='block';
+bIns.onclick=async()=>{
+  if(aviso){aviso.prompt();await aviso.userChoice;aviso=null;bIns.style.display='none'}
+  else if(esIOS)toast('En el iPad o iPhone: pulsa Compartir y luego «Añadir a pantalla de inicio».',6000);
+};
+window.addEventListener('appinstalled',()=>{bIns.style.display='none';toast('✅ App instalada')});
 </script>
 </body>
 </html>
