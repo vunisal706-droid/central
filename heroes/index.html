@@ -43,6 +43,10 @@ input[type=text]:focus,select:focus{outline:none;border-color:var(--brand);box-s
 input[type=range]{flex:1;accent-color:var(--brand)}
 .bt{border:0;border-radius:10px;padding:8px 11px;font:700 .86rem Nunito;cursor:pointer;background:#eef1f8;color:var(--brand-d)}
 .bt:hover{background:#e2e8f6}
+.seg{display:flex;background:#eef1f8;border-radius:12px;padding:4px;gap:4px;margin-top:10px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:9px;font:700 .85rem Nunito;color:#4b587a;cursor:pointer}
+.seg button.on{background:#fff;color:var(--brand-d);box-shadow:0 2px 8px rgba(31,42,68,.12)}
+.lbl{font-weight:800;font-size:.84rem;margin:12px 0 0}
 .big{width:100%;border:0;border-radius:14px;padding:15px;font:700 1.12rem Fredoka;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,var(--brand),var(--brand-d));box-shadow:0 8px 22px rgba(36,57,156,.28)}
 .big:hover{filter:brightness(1.07)}
@@ -75,6 +79,9 @@ input[type=range]{flex:1;accent-color:var(--brand)}
     <label class="f">Nombre</label><input type="text" class="nom" placeholder="Nombre y apellido">
     <label class="f">Curso</label><input type="text" class="cur" list="cursos" placeholder="Ej.: 3.º de Primaria">
     <div class="row"><span>Zoom</span><input type="range" class="zoom" min="100" max="250" value="100"><button class="bt girar" title="Girar la foto 90°">↻ Girar</button></div>
+    <p class="lbl">Formato</p>
+    <div class="seg formato"><button data-v="v" class="on">▯ Vertical (1 niño)</button><button data-v="h">▭ Horizontal (grupo)</button></div>
+    <div class="seg encaje"><button data-v="cover" class="on">Rellenar el marco</button><button data-v="contain">Que se vea la foto entera</button></div>
   </div>
 
   <div class="card" data-i="1">
@@ -84,6 +91,9 @@ input[type=range]{flex:1;accent-color:var(--brand)}
     <label class="f">Nombre</label><input type="text" class="nom" placeholder="Nombre y apellido">
     <label class="f">Curso</label><input type="text" class="cur" list="cursos" placeholder="Ej.: 5 años">
     <div class="row"><span>Zoom</span><input type="range" class="zoom" min="100" max="250" value="100"><button class="bt girar" title="Girar la foto 90°">↻ Girar</button></div>
+    <p class="lbl">Formato</p>
+    <div class="seg formato"><button data-v="v" class="on">▯ Vertical (1 niño)</button><button data-v="h">▭ Horizontal (grupo)</button></div>
+    <div class="seg encaje"><button data-v="cover" class="on">Rellenar el marco</button><button data-v="contain">Que se vea la foto entera</button></div>
   </div>
 
   <button class="big" id="pdf">⬇️ Descargar PDF</button>
@@ -107,8 +117,8 @@ input[type=range]{flex:1;accent-color:var(--brand)}
 
 <script>
 /* ---------- Aviso de novedades (una vez por dispositivo) ---------- */
-(function(){var K='heroes-novedad',ID='2026-12-11-v3';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){toast('📲 Novedad: ya puedes instalar la app con el botón «Instalar app».',5000)},800);})();
+(function(){var K='heroes-novedad',ID='2026-12-11-v4';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){toast('👨‍👩‍👧 Novedad: fotos de grupo. Si la foto es horizontal, su mitad sale apaisada para que se vean todos.',5000)},800);})();
 
 const $=s=>document.querySelector(s);
 function toast(t,ms){const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),ms||2600)}
@@ -116,11 +126,17 @@ function toast(t,ms){const m=$('#msg');m.textContent=t;m.classList.add('on');cle
 
 /* ---------- Estado ---------- */
 const W=297,H=210;                       // A4 horizontal en mm
-const H2=[{img:null,src:null,rot:0,zoom:1,px:.5,py:.5},{img:null,src:null,rot:0,zoom:1,px:.5,py:.5}];
+const H2=[{img:null,src:null,rot:0,zoom:1,px:.5,py:.5,horiz:false,fit:'cover'},{img:null,src:null,rot:0,zoom:1,px:.5,py:.5,horiz:false,fit:'cover'}];
 const logo=new Image(); logo.src='logo.png'; logo.onload=dibujar;
 
 // Cada mitad del folio (mm): marco, foto lo más grande posible y pie con nombre y curso
-const MARCO=i=>{const ox=i*W/2,cx=ox+W/4;return{ox,cx,card:{x:ox+4.5,y:4.5,w:W/2-9,h:H-9},foto:{x:ox+8,y:8,w:W/2-16,h:166}}};
+// Si la foto es de grupo (horizontal), la mitad se dibuja girada: al recortarla queda apaisada y la foto sale mucho más grande
+const MARCO=i=>{const ox=i*W/2,hz=H2[i].horiz,LW=hz?H:W/2,LH=hz?W/2:H;
+  return{ox,hz,LW,LH,cx:LW/2,card:{x:4.5,y:4.5,w:LW-9,h:LH-9},foto:{x:8,y:8,w:LW-16,h:LH-44}}};
+function aLocal(i,mx,my){const M=MARCO(i);return M.hz?[H-my,mx-M.ox]:[mx-M.ox,my]}
+function marcarSeg(i){const card=document.querySelector(`.card[data-i="${i}"]`),h=H2[i];
+  card.querySelectorAll('.formato button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='h')===h.horiz));
+  card.querySelectorAll('.encaje button').forEach(b=>b.classList.toggle('on',b.dataset.v===h.fit));}
 
 /* ---------- Carga de fotos (respeta la orientación de la cámara) ---------- */
 async function cargar(i,file){
@@ -147,7 +163,7 @@ function rotar(i,paso){
   const s=h.src,c=document.createElement('canvas'),q=h.rot%2;
   c.width=q?s.height:s.width;c.height=q?s.width:s.height;
   const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(h.rot*Math.PI/2);x.drawImage(s,-s.width/2,-s.height/2);
-  h.img=c; dibujar();
+  h.img=c; h.horiz=c.width>c.height*1.15; h.px=.5; h.py=h.horiz?.5:.35; marcarSeg(i); dibujar();
 }
 
 document.querySelectorAll('.card[data-i]').forEach(card=>{
@@ -160,6 +176,8 @@ document.querySelectorAll('.card[data-i]').forEach(card=>{
   card.querySelector('.zoom').oninput=e=>{H2[i].zoom=e.target.value/100;dibujar()};
   card.querySelector('.girar').onclick=()=>{if(!H2[i].src)return toast('Primero sube la foto');rotar(i,1)};
   card.querySelectorAll('input[type=text]').forEach(t=>t.oninput=dibujar);
+  card.querySelectorAll('.formato button').forEach(b=>b.onclick=()=>{H2[i].horiz=b.dataset.v==='h';H2[i].px=.5;H2[i].py=.5;marcarSeg(i);dibujar()});
+  card.querySelectorAll('.encaje button').forEach(b=>b.onclick=()=>{H2[i].fit=b.dataset.v;H2[i].px=.5;H2[i].py=.5;marcarSeg(i);dibujar()});
 });
 
 /* ---------- Dibujo (el mismo para la vista previa y el PDF) ---------- */
@@ -177,21 +195,29 @@ function pintar(ctx,k){
   [0,1].forEach(i=>{
     const M=MARCO(i),h=H2[i],F=M.foto,C=M.card,card=document.querySelector(`.card[data-i="${i}"]`);
     const nom=card.querySelector('.nom').value.trim(),cur=card.querySelector('.cur').value.trim();
+    x.save();
+    if(M.hz){x.translate(M.ox,H);x.rotate(-Math.PI/2)}else x.translate(M.ox,0);
     // fondo de la mitad
-    let g=x.createLinearGradient(M.ox,0,M.ox+W/2,H);g.addColorStop(0,'#fff8e8');g.addColorStop(1,'#eaf1ff');
-    x.fillStyle=g;x.fillRect(M.ox,0,W/2,H);
+    let g=x.createLinearGradient(0,0,M.LW,M.LH);g.addColorStop(0,'#fff8e8');g.addColorStop(1,'#eaf1ff');
+    x.fillStyle=g;x.fillRect(0,0,M.LW,M.LH);
     // marco dorado y azul
     x.lineWidth=1.3;x.strokeStyle='#e8a317';rr(x,C.x,C.y,C.w,C.h,4.5);x.stroke();
     x.lineWidth=.45;x.strokeStyle='#24399c';rr(x,C.x+1.8,C.y+1.8,C.w-3.6,C.h-3.6,3.2);x.stroke();
     // foto
     x.save();rr(x,F.x,F.y,F.w,F.h,2.5);x.clip();
     if(h.img){
-      const iw=h.img.width,ih=h.img.height,s=Math.max(F.w/iw,F.h/ih)*h.zoom,dw=iw*s,dh=ih*s;
-      x.drawImage(h.img,F.x-(dw-F.w)*h.px,F.y-(dh-F.h)*h.py,dw,dh);
+      const iw=h.img.width,ih=h.img.height,cov=Math.max(F.w/iw,F.h/ih);
+      if(h.fit==='contain'){ // fondo difuminado con la misma foto
+        x.save();x.filter='blur(3px)';const dw0=iw*cov*1.1,dh0=ih*cov*1.1;x.drawImage(h.img,F.x+(F.w-dw0)/2,F.y+(F.h-dh0)/2,dw0,dh0);x.restore();
+        x.fillStyle='rgba(255,255,255,.35)';x.fillRect(F.x,F.y,F.w,F.h);
+      }
+      const s=(h.fit==='contain'?Math.min(F.w/iw,F.h/ih):cov)*h.zoom,dw=iw*s,dh=ih*s;
+      const ox=dw>F.w?(dw-F.w)*h.px:(dw-F.w)/2, oy=dh>F.h?(dh-F.h)*h.py:(dh-F.h)/2;
+      x.drawImage(h.img,F.x-ox,F.y-oy,dw,dh);
     }else{
       x.fillStyle='#eef2fb';x.fillRect(F.x,F.y,F.w,F.h);
-      x.fillStyle='#c9d3ee';x.beginPath();x.arc(M.cx,F.y+55,19,0,7);x.fill();
-      x.beginPath();x.ellipse(M.cx,F.y+F.h+12,44,62,0,0,7);x.fill();
+      x.fillStyle='#c9d3ee';x.beginPath();x.arc(M.cx,F.y+F.h*.33,F.h*.115,0,7);x.fill();
+      x.beginPath();x.ellipse(M.cx,F.y+F.h*1.07,F.h*.27,F.h*.37,0,0,7);x.fill();
       x.fillStyle='#8a99c4';x.font='600 6px Fredoka';x.textAlign='center';x.fillText('Foto '+(i+1),M.cx,F.y+F.h-10);
     }
     x.restore();
@@ -206,9 +232,10 @@ function pintar(ctx,k){
     x.lineWidth=.7;x.strokeStyle='#fff';x.beginPath();x.arc(bx,by,6.9,0,7);x.stroke();
     estrella(x,bx,by,5.2,'#ffffff',0);
     x.textAlign='center';x.textBaseline='alphabetic';
-    const tN=nom||'Nombre del alumno o alumna',tC=cur||'Curso';
-    ajustar(x,tN,80,9,700,'Fredoka');x.fillStyle=nom?'#24399c':'#b7c1dd';x.fillText(tN,M.cx,py+14);
-    ajustar(x,tC,76,6,800,'Nunito');x.fillStyle=cur?'#a86a00':'#cfd6ea';x.fillText(tC,M.cx,py+23.5);
+    const tN=nom||(M.hz?'Nombres de los alumnos y alumnas':'Nombre del alumno o alumna'),tC=cur||'Curso';
+    ajustar(x,tN,F.w-52,9,700,'Fredoka');x.fillStyle=nom?'#24399c':'#b7c1dd';x.fillText(tN,M.cx,py+14);
+    ajustar(x,tC,F.w-56,6,800,'Nunito');x.fillStyle=cur?'#a86a00':'#cfd6ea';x.fillText(tC,M.cx,py+23.5);
+    x.restore();
   });
   // línea de corte
   x.save();x.setLineDash([2,1.6]);x.strokeStyle='#8a99c4';x.lineWidth=.35;
@@ -223,18 +250,20 @@ function dibujar(){const c=lienzo.getContext('2d');c.setTransform(1,0,0,1,0,0);c
 /* ---------- Arrastrar para encuadrar ---------- */
 let arr=null;
 function aMM(e){const r=lienzo.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function sobreFoto(mx,my){let r=-1;[0,1].forEach(i=>{if(!H2[i].img)return;const[u,v]=aLocal(i,mx,my),F=MARCO(i).foto;if(u>F.x&&u<F.x+F.w&&v>F.y&&v<F.y+F.h)r=i});return r}
 lienzo.addEventListener('pointerdown',e=>{
-  const[mx,my]=aMM(e);
-  [0,1].forEach(i=>{const F=MARCO(i).foto;if(H2[i].img&&mx>F.x&&mx<F.x+F.w&&my>F.y&&my<F.y+F.h)arr={i,mx,my,px:H2[i].px,py:H2[i].py}});
-  if(arr){lienzo.setPointerCapture(e.pointerId);lienzo.style.cursor='grabbing'}
+  const[mx,my]=aMM(e),i=sobreFoto(mx,my);if(i<0)return;
+  const[u,v]=aLocal(i,mx,my);arr={i,u,v,px:H2[i].px,py:H2[i].py};
+  lienzo.setPointerCapture(e.pointerId);lienzo.style.cursor='grabbing';
 });
 lienzo.addEventListener('pointermove',e=>{
   const[mx,my]=aMM(e);
-  if(!arr){let sobre=false;[0,1].forEach(i=>{const F=MARCO(i).foto;if(H2[i].img&&mx>F.x&&mx<F.x+F.w&&my>F.y&&my<F.y+F.h)sobre=true});lienzo.style.cursor=sobre?'grab':'default';return}
-  const h=H2[arr.i],F=MARCO(arr.i).foto,iw=h.img.width,ih=h.img.height,s=Math.max(F.w/iw,F.h/ih)*h.zoom;
+  if(!arr){lienzo.style.cursor=sobreFoto(mx,my)>=0?'grab':'default';return}
+  const h=H2[arr.i],F=MARCO(arr.i).foto,iw=h.img.width,ih=h.img.height;
+  const s=(h.fit==='contain'?Math.min(F.w/iw,F.h/ih):Math.max(F.w/iw,F.h/ih))*h.zoom,[u,v]=aLocal(arr.i,mx,my);
   const ex=iw*s-F.w,ey=ih*s-F.h;
-  if(ex>.01)h.px=Math.min(1,Math.max(0,arr.px-(mx-arr.mx)/ex));
-  if(ey>.01)h.py=Math.min(1,Math.max(0,arr.py-(my-arr.my)/ey));
+  if(ex>.01)h.px=Math.min(1,Math.max(0,arr.px-(u-arr.u)/ex));
+  if(ey>.01)h.py=Math.min(1,Math.max(0,arr.py-(v-arr.v)/ey));
   dibujar();
 });
 ['pointerup','pointercancel'].forEach(t=>lienzo.addEventListener(t,()=>{arr=null;lienzo.style.cursor='default'}));
