@@ -1,4 +1,4 @@
-const CACHE='heroes-v4-b2612111500';
+const CACHE='heroes-v5-b2612112030';
 const ASSETS=['./','./index.html','./manifest.json','./logo.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting())));

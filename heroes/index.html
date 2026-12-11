@@ -26,6 +26,15 @@ header h1{font:700 1.65rem/1.1 Fredoka,sans-serif;margin:0;color:var(--brand-d)}
 header p{margin:2px 0 0;color:var(--muted);font-weight:600}
 main{max-width:1320px;margin:0 auto;padding:6px 22px 40px;display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
 @media (max-width:980px){main{grid-template-columns:1fr}}
+@media (max-width:640px){
+  header{flex-wrap:wrap;gap:10px 12px;padding:12px 14px}
+  header img{width:52px;height:52px;border-radius:12px;padding:4px}
+  header>div{flex:1;min-width:0}
+  header h1{font-size:1.45rem}
+  header p{font-size:.88rem;line-height:1.3}
+  header .volver{order:-1;flex-basis:100%;margin:0;padding:0;background:none;box-shadow:none;font-size:.9rem}
+  header .instalar{order:-1}
+}
 .card{background:var(--card);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.7);border-radius:var(--r);box-shadow:0 8px 30px rgba(31,42,68,.08);padding:16px 18px;margin-bottom:16px}
 .card h2{font:600 1.05rem Fredoka,sans-serif;margin:0 0 10px;color:var(--brand-d);display:flex;gap:8px;align-items:center}
 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#8a5600;color:#fff;font:700 .85rem Fredoka}
@@ -117,8 +126,8 @@ input[type=range]{flex:1;accent-color:var(--brand)}
 
 <script>
 /* ---------- Aviso de novedades (una vez por dispositivo) ---------- */
-(function(){var K='heroes-novedad',ID='2026-12-11-v4';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
- setTimeout(function(){toast('👨‍👩‍👧 Novedad: fotos de grupo. Si la foto es horizontal, su mitad sale apaisada para que se vean todos.',5000)},800);})();
+(function(){var K='heroes-novedad',ID='2026-12-11-v5';try{if(localStorage.getItem(K)===ID)return;localStorage.setItem(K,ID);}catch(e){return;}
+ setTimeout(function(){toast('📱 Novedad: la cabecera se ve mejor en el móvil.',4000)},800);})();
 
 const $=s=>document.querySelector(s);
 function toast(t,ms){const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),ms||2600)}
