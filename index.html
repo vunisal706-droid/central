@@ -436,7 +436,7 @@ a.kpi{color:inherit;transition:box-shadow .15s ease}
     <h3 id="titNov">✨ Novedades de Capitoolappciones</h3>
     <p class="sub">Novedades:</p>
     <ul>
-      <li>⭐ Nueva herramienta <b>Héroes de cada día</b>: sube las fotos de los dos héroes del mes y descarga el cartel en PDF.</li>
+      <li>✨ Nueva herramienta <b>CapitIA</b>: herramientas de IA para el profesorado. De momento está en pruebas y pide clave.</li>
     </ul>
     <div class="botones"><button class="btn prim" id="btnNovOk">Entendido</button></div>
   </div>
@@ -473,7 +473,8 @@ const I = {
   impresora3d:'<path d="M4 4h16v3H4z"/><path d="M5 7v13h14V7"/><path d="M12 7v4"/><path d="M10 11h4l-1 2h-2z"/><path d="M8 18h8l-1-3H9z"/>',
   chanelas:'<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3-3h-4"/><path d="M6.5 10h.01M9.5 10h.01M12.5 10h.01"/>',
   conducta:'<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M4 6l1-2.5h5L11 6"/><path d="M7.5 10.5h3M13.5 10.5h3"/><path d="M8 17h8M8 14h5"/>',
-  chev:'<path d="m9 6 6 6-6 6"/>'
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  capitia:'<path d="M9.94 3.5 11 7l3.5 1.06L11 9.12 9.94 12.6 8.88 9.12 5.4 8.06 8.88 7z"/><path d="M17 12.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/><path d="M6 16.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/>'
 };
 const svg = (k, cls='ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
@@ -511,6 +512,8 @@ const APPS = [
    desc:'Junta el audio de un podcast con fotos, vídeos, sintonía y efectos, y saca el vídeo, un clip para redes o el MP3'},
   {id:'capitexto', nom:'Capitexto · Procesador de textos', corto:'Capitexto', ic:'texto', cat:'gestion', url:'https://vunisal706-droid.github.io/central/texto/',
    desc:'Procesador de textos tipo Word: abre y guarda .docx, márgenes, encabezado y pie, tablas e imágenes'},
+  {id:'capitia', nom:'CapitIA · Herramientas de IA', corto:'CapitIA', ic:'capitia', cat:'pedagogico', url:'https://vunisal706-droid.github.io/capitia/',
+   desc:'Herramientas de IA para preparar clases, adaptar textos, evaluar y comunicarse con las familias (en pruebas, con clave)'},
   {id:'formacion', nom:'IA en el cole · Formación', corto:'Formación', ic:'formacion', cat:'pedagogico', url:'https://vunisal706-droid.github.io/formacion/',
    desc:'Web de la formación «IA en el cole»: crea herramientas para tu centro con inteligencia artificial'},
   {id:'mural', nom:'Mural Gigante', corto:'Mural', ic:'mural', cat:'pedagogico', url:'https://vunisal706-droid.github.io/central/mural/',
@@ -905,7 +908,7 @@ document.getElementById('campana').onclick = ()=>{
 document.getElementById('tablon').addEventListener('click', e=>{ if (e.target.closest('a')) marcarVistos(); });
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'capi-novedades-seneca-v30';
+const NOV = 'capi-novedades-seneca-v31';
 const veloNov = document.getElementById('veloNov');
 if(!ls.get(NOV,false)) setTimeout(()=>veloNov.classList.add('abierto'), 500);
 document.getElementById('btnNovOk').onclick = ()=>{ ls.set(NOV,true); veloNov.classList.remove('abierto'); };
