@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesiones de evaluación · CEIP Capitulaciones</title>
+<meta name="theme-color" content="#EEF4FF">
+<link rel="icon" href="../favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="../sustituciones/clave-propia.js" data-idea="seIdea"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+:root{
+  --tinta:#0B1F3A;--muted:#5B6B84;--linea:#E3EAF4;--blanco:#fff;
+  --azul:#2457D6;--azul-c:#EAF0FE;--turq:#0FB5B5;--turq-c:#E2F8F8;--violeta:#7B5CF0;
+  --ok:#0E9F6E;--ok-c:#E3F7EF;--ambar:#D98A06;--ambar-c:#FFF4DD;--rojo:#DC3D3D;--rojo-c:#FDEAEA;
+  --display:'Manrope','Inter',system-ui,sans-serif;--texto:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sombra:0 1px 2px rgba(11,31,58,.04),0 10px 30px rgba(11,31,58,.07);--sombra-2:0 2px 6px rgba(11,31,58,.06),0 22px 50px rgba(11,31,58,.12);
+  --r:20px
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--texto);color:var(--tinta);background:#F4F7FD;letter-spacing:-.003em;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #8FD9D9;outline-offset:2px}
+.oculto{display:none!important}
+
+/* Fondo animado claro */
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(120deg,#F3F7FF,#F6F2FF 45%,#EEFBFA);background-size:200% 200%;animation:tono 24s ease-in-out infinite}
+.fondo i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:flota 26s ease-in-out infinite}
+.fondo i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#CFE0FF}
+.fondo i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:10vh;background:#E4D9FF;animation-delay:-8s;animation-duration:32s}
+.fondo i:nth-child(3){width:42vw;height:42vw;left:25vw;bottom:-18vw;background:#C9F2EE;animation-delay:-15s;animation-duration:29s}
+@keyframes flota{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vw,4vh) scale(1.08)}66%{transform:translate(-4vw,6vh) scale(.95)}}
+@keyframes tono{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.fondo,.fondo i{animation:none}}
+
+/* Cabecera */
+.cab{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px max(18px,calc((100vw - 1180px)/2 + 18px));
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(11,31,58,.06)}
+.cab a.volver{color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px}
+.cab a.volver:hover{background:var(--azul-c);color:var(--azul)}
+.cab img{width:46px;height:40px;object-fit:contain}
+.cab h1{margin:0;font:800 1.2rem/1.1 var(--display);letter-spacing:-.02em}
+.cab h1 small{display:block;font:600 .74rem/1.3 var(--texto);color:var(--muted);letter-spacing:0;margin-top:2px}
+.cab .esp{flex:1}
+.quien{font-size:.88rem;color:var(--muted);font-weight:600}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);font:600 .9rem var(--texto);padding:9px 14px;border-radius:12px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#C8D5EA;box-shadow:var(--sombra)}
+.btn.pri{background:linear-gradient(135deg,#2E63E6,#5A47E6);color:#fff;border:none;box-shadow:0 6px 18px rgba(46,99,230,.28)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.peq{padding:6px 10px;font-size:.8rem;border-radius:10px}
+.btn:disabled{opacity:.6;cursor:default}
+
+main{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+
+/* Login */
+.login{max-width:430px;margin:7vh auto 0;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:var(--sombra-2);padding:30px 28px;text-align:center}
+.login img{width:120px;margin-bottom:6px}
+.login h2{font:800 1.4rem var(--display);margin:4px 0 4px}
+.login p.sub{color:var(--muted);margin:0 0 20px;font-size:.92rem}
+.login label{display:block;text-align:left;font-weight:600;font-size:.86rem;margin:12px 0 6px}
+.login select,.login input{width:100%;padding:12px 14px;border:2px solid var(--linea);border-radius:12px;font:500 1rem var(--texto);background:#fff;color:var(--tinta)}
+.login select:focus,.login input:focus{border-color:#9DB8F2;outline:none}
+.login .btn{width:100%;justify-content:center;margin-top:16px;padding:13px}
+.err{background:var(--rojo-c);color:#A42A2A;border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:12px;text-align:left}
+
+/* Panel de control */
+.panel{background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.95);border-radius:var(--r);box-shadow:var(--sombra);padding:18px 20px;display:grid;gap:16px}
+.panel-fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.etq{font:700 .72rem var(--texto);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:6px}
+.seg{display:inline-flex;background:#EEF2F9;border-radius:14px;padding:4px;gap:2px}
+.seg button{border:none;background:transparent;font:700 .9rem var(--display);color:var(--muted);padding:9px 16px;border-radius:11px;cursor:pointer;transition:.18s}
+.seg button.on{background:#fff;color:var(--azul);box-shadow:0 2px 8px rgba(11,31,58,.1)}
+select.ca{border:1px solid var(--linea);border-radius:12px;padding:9px 12px;font:600 .9rem var(--texto);background:#fff;color:var(--tinta)}
+.progreso{flex:1;min-width:220px}
+.progreso .txt{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.progreso .txt b{color:var(--ok)}
+.barra{height:10px;background:#EEF2F9;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#14B8A6,#2E63E6);transition:width .5s}
+
+.nav-cursos{display:flex;flex-wrap:wrap;gap:8px}
+.nav-cursos button{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:6px 12px 6px 9px;font:600 .82rem var(--texto);color:var(--tinta);cursor:pointer;display:flex;align-items:center;gap:7px}
+.nav-cursos button:hover{border-color:#B9CBEA}
+.punto{width:9px;height:9px;border-radius:50%;background:#CDD6E4;flex:none}
+.punto.curso{background:var(--ambar)}.punto.ok{background:var(--ok)}
+.nav-sep{width:1px;background:var(--linea);margin:2px 4px}
+
+/* Ciclos y cursos */
+.ciclo{margin-top:30px}
+.ciclo-tit{display:flex;align-items:center;gap:12px;margin:0 0 12px 4px}
+.ciclo-tit h2{margin:0;font:800 1.05rem var(--display);letter-spacing:-.01em}
+.ciclo-tit .linea{flex:1;height:1px;background:linear-gradient(90deg,rgba(11,31,58,.14),transparent)}
+.ciclo-tit .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem}
+.c-inf .ico{background:#FFF0E3}.c-1 .ico{background:#E6F6EC}.c-2 .ico{background:#E8EFFE}.c-3 .ico{background:#F0EAFE}
+
+.curso{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.95);border-radius:var(--r);box-shadow:var(--sombra);margin-bottom:14px;overflow:hidden;scroll-margin-top:90px;transition:box-shadow .2s}
+.curso.abierto{box-shadow:var(--sombra-2)}
+.curso-cab{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;user-select:none;border-left:5px solid var(--acento,#2E63E6)}
+.c-inf .curso-cab{--acento:#F59E5B}.c-1 .curso-cab{--acento:#22B573}.c-2 .curso-cab{--acento:#3B74F0}.c-3 .curso-cab{--acento:#8B5CF6}
+.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 1rem var(--display);color:#fff;background:var(--acento);flex:none}
+.curso-cab h3{margin:0;font:800 1.05rem var(--display)}
+.curso-cab .meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.estado{margin-left:auto;font:700 .76rem var(--texto);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.estado.pend{background:#EEF2F9;color:var(--muted)}.estado.curso{background:var(--ambar-c);color:#9A5F00}.estado.ok{background:var(--ok-c);color:#0A7A55}
+.evo-mini{font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.chev{width:22px;height:22px;transition:transform .25s;color:var(--muted);flex:none}
+.curso.abierto .chev{transform:rotate(180deg)}
+.curso-cuerpo{display:none;padding:4px 18px 20px;border-top:1px solid var(--linea)}
+.curso.abierto .curso-cuerpo{display:block;animation:entra .25s ease}
+@keyframes entra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.bloque{margin-top:18px}
+.bloque-tit{display:flex;align-items:center;gap:8px;font:800 .92rem var(--display);margin-bottom:10px}
+.bloque-tit .num{width:24px;height:24px;border-radius:8px;background:var(--azul-c);color:var(--azul);display:grid;place-items:center;font-size:.78rem}
+.bloque-tit .ant{margin-left:auto;font:600 .75rem var(--texto);color:var(--muted)}
+.rej2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rej3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:860px){.rej2,.rej3{grid-template-columns:1fr}}
+
+/* Evolución */
+.evo{display:flex;flex-wrap:wrap;gap:8px}
+.evo button{border:2px solid var(--linea);background:#fff;border-radius:14px;padding:9px 14px;font:700 .88rem var(--texto);color:var(--tinta);cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s}
+.evo button .e{font-size:1.1rem}
+.evo button:hover{border-color:#C3D1EA;transform:translateY(-1px)}
+.evo button.on{border-color:var(--c);background:var(--cc);color:var(--ct)}
+textarea,input.chip-in{width:100%;border:1.5px solid var(--linea);border-radius:14px;padding:11px 13px;font:500 .92rem/1.45 var(--texto);color:var(--tinta);background:#FBFCFE;resize:vertical;transition:.15s}
+textarea:focus,input.chip-in:focus{outline:none;border-color:#9DB8F2;background:#fff;box-shadow:0 0 0 4px rgba(46,99,230,.08)}
+textarea{min-height:70px}
+textarea:disabled{opacity:.45;background:#F3F5F9}
+
+/* Refuerzo */
+.ref{border:1.5px solid var(--linea);border-radius:16px;padding:12px;background:#fff}
+.ref h4{margin:0 0 8px;font:800 .86rem var(--display);display:flex;align-items:center;gap:7px}
+.ref h4 .n{margin-left:auto;font:700 .72rem var(--texto);background:#EEF2F9;color:var(--muted);border-radius:99px;padding:2px 8px}
+.ref.mat{border-top:4px solid #3B74F0}.ref.len{border-top:4px solid #F59E5B}.ref.amb{border-top:4px solid #8B5CF6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--azul-c);color:#1E46B0;border-radius:99px;padding:5px 6px 5px 11px;font:600 .83rem var(--texto)}
+.ref.len .chip{background:#FFF1E4;color:#A24F0B}.ref.amb .chip{background:#F1ECFE;color:#5B3CC4}
+.chip button{border:none;background:rgba(255,255,255,.7);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.8rem;line-height:1;color:inherit}
+.chip button:hover{background:#fff}
+input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
+.anterior{margin-top:8px;font-size:.77rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.anterior a{color:var(--azul);font-weight:700;cursor:pointer;text-decoration:none}
+.anterior a:hover{text-decoration:underline}
+
+/* Casillas tipo interruptor */
+.check{display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;font-weight:600;font-size:.9rem;width:max-content}
+.check input{appearance:none;width:24px;height:24px;border:2px solid #C7D3E6;border-radius:8px;display:grid;place-items:center;cursor:pointer;transition:.15s;background:#fff;margin:0}
+.check input:checked{background:var(--ok);border-color:var(--ok)}
+.check input:checked::after{content:'✓';color:#fff;font-weight:800;font-size:.9rem}
+.caja{border:1.5px solid var(--linea);border-radius:16px;padding:14px;background:#fff}
+
+.pie-curso{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;font-size:.78rem;color:var(--muted)}
+
+.guardado{position:fixed;right:18px;bottom:18px;background:#fff;border-radius:99px;padding:9px 16px;box-shadow:var(--sombra-2);font:600 .85rem var(--texto);display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+.guardado.ver{opacity:1;transform:none}
+.guardado .p{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.guardado.esp .p{background:var(--ambar)}
+.guardado.mal .p{background:var(--rojo)}
+
+/* Novedades */
+.velo{position:fixed;inset:0;background:rgba(11,31,58,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.velo.abierto{display:flex}
+.hoja{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:24px;box-shadow:var(--sombra-2)}
+.hoja h3{margin:0 0 8px;font:800 1.15rem var(--display)}
+.hoja p{margin:0 0 18px;color:var(--muted);line-height:1.5}
+.vacio{text-align:center;color:var(--muted);padding:30px}
+@media (max-width:640px){.cab{gap:8px;padding:8px 12px}.cab a.volver span,.cab h1 small,.quien{display:none}.cab h1{font-size:1rem}.cab img{width:36px;height:32px}main{padding:14px 10px 70px}.panel{padding:14px}.curso-cab{padding:12px;gap:10px}.curso-cuerpo{padding:4px 12px 16px}.evo-mini{display:none}}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="cab">
+  <a class="volver" href="../" title="Volver a Capitoolappciones">← <span>Capitoolappciones</span></a>
+  <img src="logo.png" alt="CEIP Capitulaciones">
+  <h1>Sesiones de evaluación<small>Equipo directivo · CEIP Capitulaciones</small></h1>
+  <div class="esp"></div>
+  <span class="quien" id="quien"></span>
+  <button class="btn peq oculto" id="btnSalir">Salir</button>
+</header>
+
+<main>
+  <!-- ACCESO -->
+  <section class="login" id="login">
+    <img src="logo.png" alt="CEIP Capitulaciones">
+    <h2>Sesiones de evaluación</h2>
+    <p class="sub">Solo para el equipo directivo</p>
+    <label for="seQuien">¿Quién eres?</label>
+    <select id="seQuien">
+      <option value="vunisal706">Víctor · Dirección</option>
+      <option value="mrodrod323">María · Jefatura de estudios</option>
+      <option value="emunrom369">Encarna · Secretaría</option>
+    </select>
+    <label for="seIdea">Tu usuario de Séneca (IdEA)</label>
+    <input type="password" id="seIdea" placeholder="Tu usuario, no la contraseña de Séneca" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn pri" id="btnEntrar">Entrar</button>
+    <div class="err oculto" id="loginErr"></div>
+  </section>
+
+  <!-- APP -->
+  <section id="app" class="oculto">
+    <div class="panel">
+      <div class="panel-fila">
+        <div><span class="etq">Curso</span><select class="ca" id="selCA"></select></div>
+        <div><span class="etq">Evaluación</span><div class="seg" id="segEv"></div></div>
+        <div class="progreso">
+          <div class="txt"><span>Cursos completos</span><span><b id="numOk">0</b> de <span id="numTot">9</span></span></div>
+          <div class="barra"><i id="barra"></i></div>
+        </div>
+      </div>
+      <div class="panel-fila">
+        <div class="nav-cursos" id="navCursos"></div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn peq" id="btnAbrir">Abrir todo</button>
+          <button class="btn peq" id="btnCerrar">Cerrar todo</button>
+        </div>
+      </div>
+    </div>
+    <div id="cursos"></div>
+  </section>
+</main>
+
+<div class="guardado" id="guardado"><span class="p"></span><span id="guardadoTxt">Guardado</span></div>
+
+<div class="velo" id="veloNov" role="dialog" aria-modal="true">
+  <div class="hoja">
+    <h3>✨ Novedad</h3>
+    <p>Nueva app para registrar las sesiones de evaluación de todos los cursos, de Infantil 3 años a 6.º. Todo se guarda solo mientras escribís.</p>
+    <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Firebase (mismo proyecto que Sustituciones y Gestor PT) ---------- */
+const fbApp = firebase.initializeApp({
+  apiKey: 'AIzaSyC7NgtJ1lUecZr5LR3jK1wURfzNIakJ1-8',
+  authDomain: 'gestorpt-7946b.firebaseapp.com',
+  databaseURL: 'https://gestorpt-7946b-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'gestorpt-7946b',
+  storageBucket: 'gestorpt-7946b.firebasestorage.app',
+  messagingSenderId: '415895342026',
+  appId: '1:415895342026:web:c516c24d7dc27cc89d1d33'
+}, 'sesiones');
+const auth = fbApp.auth(), db = fbApp.database();
+const DOM = '@capitulaciones.local';
+const RAIZ = 'sesionesEval';
+const PERMITIDOS = { vunisal706: 'Víctor', mrodrod323: 'María', emunrom369: 'Encarna' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Estructura ---------- */
+const CICLOS = [
+  { id: 'inf', cls: 'c-inf', nom: 'Educación Infantil', ico: '🧸', cursos: [['i3', '3 años', '3'], ['i4', '4 años', '4'], ['i5', '5 años', '5']] },
+  { id: 'c1', cls: 'c-1', nom: 'Primer ciclo', ico: '🌱', cursos: [['p1', '1.º de Primaria', '1.º'], ['p2', '2.º de Primaria', '2.º']] },
+  { id: 'c2', cls: 'c-2', nom: 'Segundo ciclo', ico: '🚀', cursos: [['p3', '3.º de Primaria', '3.º'], ['p4', '4.º de Primaria', '4.º']] },
+  { id: 'c3', cls: 'c-3', nom: 'Tercer ciclo', ico: '🎓', cursos: [['p5', '5.º de Primaria', '5.º'], ['p6', '6.º de Primaria', '6.º']] }
+];
+const CURSOS = CICLOS.flatMap(c => c.cursos.map(([id, nom, corto]) => ({ id, nom, corto, ciclo: c })));
+const EVS = [['ini', 'Inicial'], ['e1', '1.ª'], ['e2', '2.ª'], ['fin', 'Final']];
+const EVOL = [
+  ['mpos', 'Muy positiva', '🌟', '#0E9F6E', '#E3F7EF', '#0A7A55'],
+  ['pos', 'Positiva', '😊', '#22B573', '#EAF8EF', '#137A47'],
+  ['ade', 'Adecuada', '👍', '#3B74F0', '#EAF0FE', '#1E46B0'],
+  ['dif', 'Con dificultades', '⚠️', '#D98A06', '#FFF4DD', '#9A5F00'],
+  ['pre', 'Preocupante', '🚩', '#DC3D3D', '#FDEAEA', '#A42A2A']
+];
+const EVOL_M = Object.fromEntries(EVOL.map(e => [e[0], e]));
+const REF = [['refMat', 'Matemáticas', '🔢', 'mat'], ['refLen', 'Lengua', '📖', 'len'], ['refAmb', 'Lengua y Matemáticas', '🧩', 'amb']];
+
+function caActual() { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 8 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`; }
+function evPorFecha() { const m = new Date().getMonth(); return m >= 8 && m <= 10 ? 'ini' : (m === 11 || m <= 1) ? 'e1' : m <= 3 ? 'e2' : 'fin'; }
+
+let yo = '', CA = caActual(), EV = evPorFecha();
+let DAT = {}, ANT = {};
+let refAct = null, refAnt = null;
+const abiertos = new Set();
+
+/* ---------- Acceso ---------- */
+$('#btnEntrar').onclick = entrar;
+$('#seIdea').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+async function entrar() {
+  const idea = $('#seIdea').value.trim().toLowerCase(), err = $('#loginErr');
+  err.classList.add('oculto');
+  if (!idea) { err.textContent = 'Escribe tu usuario IdEA.'; err.classList.remove('oculto'); return; }
+  if (!PERMITIDOS[idea] || idea !== $('#seQuien').value) { err.textContent = 'Esta app es solo para el equipo directivo, o el usuario no corresponde a la persona elegida.'; err.classList.remove('oculto'); return; }
+  $('#btnEntrar').disabled = true; $('#btnEntrar').textContent = 'Comprobando…';
+  try { await auth.signInWithEmailAndPassword(idea + DOM, idea); }
+  catch (e) {
+    err.textContent = e.code === 'cc/clave-incorrecta' ? 'La contraseña no es correcta.' : 'No te deja entrar. Si te has puesto una contraseña propia en otra app del cole, pulsa «🔒 Tengo contraseña propia» y escríbela.';
+    err.classList.remove('oculto');
+  }
+  $('#btnEntrar').disabled = false; $('#btnEntrar').textContent = 'Entrar';
+}
+auth.onAuthStateChanged(async u => {
+  if (!u) { $('#login').classList.remove('oculto'); $('#app').classList.add('oculto'); $('#btnSalir').classList.add('oculto'); $('#quien').textContent = ''; return; }
+  const idea = (u.email || '').split('@')[0];
+  if (!PERMITIDOS[idea]) { await auth.signOut(); return; }
+  yo = PERMITIDOS[idea];
+  $('#quien').textContent = 'Hola, ' + yo;
+  $('#login').classList.add('oculto'); $('#app').classList.remove('oculto'); $('#btnSalir').classList.remove('oculto');
+  iniciar();
+});
+$('#btnSalir').onclick = () => { desconectar(); auth.signOut(); };
+
+/* ---------- Controles ---------- */
+function iniciar() {
+  const sel = $('#selCA'), act = caActual(), y = +act.slice(0, 4);
+  sel.innerHTML = [y - 1, y, y + 1].map(a => `${a}-${String(a + 1).slice(2)}`).map(v => `<option value="${v}" ${v === CA ? 'selected' : ''}>${v.replace('-', '/')}</option>`).join('');
+  sel.onchange = () => { CA = sel.value; conectar(); };
+  pintarSeg();
+  pintarEsqueleto();
+  conectar();
+}
+function pintarSeg() {
+  $('#segEv').innerHTML = EVS.map(([id, n]) => `<button data-ev="${id}" class="${id === EV ? 'on' : ''}">${n}</button>`).join('');
+  $('#segEv').querySelectorAll('button').forEach(b => b.onclick = () => { EV = b.dataset.ev; pintarSeg(); conectar(); });
+}
+$('#btnAbrir').onclick = () => { CURSOS.forEach(c => abiertos.add(c.id)); document.querySelectorAll('.curso').forEach(e => e.classList.add('abierto')); };
+$('#btnCerrar').onclick = () => { abiertos.clear(); document.querySelectorAll('.curso').forEach(e => e.classList.remove('abierto')); };
+
+/* ---------- Datos en tiempo real ---------- */
+function desconectar() { if (refAct) refAct.off(); if (refAnt) refAnt.off(); refAct = refAnt = null; }
+function conectar() {
+  desconectar();
+  DAT = {}; ANT = {};
+  const i = EVS.findIndex(e => e[0] === EV);
+  refAct = db.ref(`${RAIZ}/${CA}/${EV}`);
+  refAct.on('value', s => { DAT = s.val() || {}; refrescarTodo(); }, e => { aviso('Sin permiso en la base de datos: falta la regla en Firebase', 'mal', 7000); console.warn(e); });
+  if (i > 0) { refAnt = db.ref(`${RAIZ}/${CA}/${EVS[i - 1][0]}`); refAnt.on('value', s => { ANT = s.val() || {}; refrescarTodo(); }); }
+  refrescarTodo();
+}
+
+/* ---------- Pintado ---------- */
+function pintarEsqueleto() {
+  $('#cursos').innerHTML = CICLOS.map(ci => `
+    <div class="ciclo ${ci.cls}">
+      <div class="ciclo-tit"><span class="ico">${ci.ico}</span><h2>${ci.nom}</h2><span class="linea"></span></div>
+      ${ci.cursos.map(([id, nom, corto]) => tarjeta(id, nom, corto)).join('')}
+    </div>`).join('');
+  $('#numTot').textContent = CURSOS.length;
+  document.querySelectorAll('.curso').forEach(el => engancharCurso(el));
+}
+function tarjeta(g, nom, corto) {
+  return `<article class="curso" id="c-${g}" data-g="${g}">
+    <div class="curso-cab">
+      <div class="avatar">${corto}</div>
+      <div><h3>${nom}</h3><div class="meta" data-meta></div></div>
+      <span class="estado pend" data-estado>Pendiente</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+    <div class="curso-cuerpo">
+      <div class="bloque">
+        <div class="bloque-tit"><span class="num">1</span>Evolución general del grupo<span class="ant" data-ant-evo></span></div>
+        <div class="evo" data-evo>${EVOL.map(e => `<button type="button" data-v="${e[0]}" style="--c:${e[3]};--cc:${e[4]};--ct:${e[5]}"><span class="e">${e[2]}</span>${e[1]}</button>`).join('')}</div>
+      </div>
+      <div class="bloque">
+        <div class="bloque-tit"><span class="num">2</span>Observaciones</div>
+        <textarea data-k="obs" placeholder="Si hay que aportar algo sobre la evolución del grupo…"></textarea>
+      </div>
+      <div class="bloque">
+        <div class="bloque-tit"><span class="num">3</span>Alumnado de refuerzo</div>
+        <div class="rej3">${REF.map(([k, n, ic, cls]) => `
+          <div class="ref ${cls}" data-ref="${k}">
+            <h4>${ic} ${n}<span class="n" data-n>0</span></h4>
+            <div class="chips" data-chips></div>
+            <input class="chip-in" placeholder="Escribe un nombre y pulsa Intro">
+            <div class="anterior" data-ant></div>
+          </div>`).join('')}</div>
+      </div>
+      <div class="rej2">
+        <div class="bloque">
+          <div class="bloque-tit"><span class="num">4</span>Absentismo</div>
+          <div class="caja">
+            <label class="check"><input type="checkbox" data-k="absNo"> No hay absentismo en esta clase</label>
+            <textarea data-k="absObs" placeholder="Alumnado con faltas, medidas tomadas…"></textarea>
+          </div>
+        </div>
+        <div class="bloque">
+          <div class="bloque-tit"><span class="num">5</span>Convivencia</div>
+          <div class="caja">
+            <label class="check"><input type="checkbox" data-k="convNo"> Sin incidencias de convivencia</label>
+            <textarea data-k="convObs" placeholder="Conflictos, partes, alumnado a seguir…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="rej2">
+        <div class="bloque">
+          <div class="bloque-tit"><span class="num">6</span>Alumnado a derivar o revisar</div>
+          <textarea data-k="derivar" placeholder="Nombre y motivo: orientación, PT/AL, NEAE…"></textarea>
+        </div>
+        <div class="bloque">
+          <div class="bloque-tit"><span class="num">7</span>Dificultades</div>
+          <textarea data-k="dificultades" placeholder="Dificultades detectadas en el grupo…"></textarea>
+        </div>
+      </div>
+      <div class="pie-curso"><span data-ultima></span></div>
+    </div>
+  </article>`;
+}
+
+function engancharCurso(el) {
+  const g = el.dataset.g;
+  el.querySelector('.curso-cab').onclick = () => { el.classList.toggle('abierto'); el.classList.contains('abierto') ? abiertos.add(g) : abiertos.delete(g); };
+  el.querySelectorAll('[data-evo] button').forEach(b => b.onclick = () => {
+    const v = (DAT[g] || {}).evo === b.dataset.v ? null : b.dataset.v;
+    guardar(g, { evo: v });
+  });
+  el.querySelectorAll('textarea[data-k]').forEach(t => {
+    let h; t.addEventListener('input', () => { aviso('Guardando…', 'esp'); clearTimeout(h); h = setTimeout(() => guardar(g, { [t.dataset.k]: t.value }), 700); });
+    t.addEventListener('blur', () => { clearTimeout(h); if (t.value !== ((DAT[g] || {})[t.dataset.k] || '')) guardar(g, { [t.dataset.k]: t.value }); });
+  });
+  el.querySelectorAll('input[type=checkbox][data-k]').forEach(c => c.onchange = () => guardar(g, { [c.dataset.k]: c.checked }));
+  el.querySelectorAll('[data-ref]').forEach(box => {
+    const k = box.dataset.ref, inp = box.querySelector('.chip-in');
+    const añadir = () => {
+      const nombres = inp.value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+      if (!nombres.length) return;
+      const lista = lista_(g, k);
+      nombres.forEach(n => { if (!lista.some(x => x.toLowerCase() === n.toLowerCase())) lista.push(n); });
+      inp.value = ''; guardar(g, { [k]: lista });
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); añadir(); } });
+    inp.addEventListener('blur', añadir);
+    box.querySelector('[data-chips]').addEventListener('click', e => {
+      const b = e.target.closest('button[data-i]'); if (!b) return;
+      const lista = lista_(g, k); lista.splice(+b.dataset.i, 1); guardar(g, { [k]: lista });
+    });
+    box.querySelector('[data-ant]').addEventListener('click', e => {
+      if (!e.target.closest('a')) return;
+      const lista = lista_(g, k);
+      ((ANT[g] || {})[k] || []).forEach(n => { if (!lista.some(x => x.toLowerCase() === n.toLowerCase())) lista.push(n); });
+      guardar(g, { [k]: lista });
+    });
+  });
+}
+const lista_ = (g, k) => [...(((DAT[g] || {})[k]) || [])];
+
+function estadoDe(d) {
+  if (!d) return 'pend';
+  const abs = d.absNo || (d.absObs || '').trim(), conv = d.convNo || (d.convObs || '').trim();
+  if (d.evo && abs && conv) return 'ok';
+  const algo = d.evo || ['obs', 'absObs', 'convObs', 'derivar', 'dificultades'].some(k => (d[k] || '').trim()) || d.absNo || d.convNo || REF.some(r => (d[r[0]] || []).length);
+  return algo ? 'curso' : 'pend';
+}
+const TXT_EST = { pend: 'Pendiente', curso: 'En curso', ok: 'Completo' };
+
+function refrescarTodo() {
+  let ok = 0;
+  const evAnt = EVS[EVS.findIndex(e => e[0] === EV) - 1];
+  CURSOS.forEach(({ id: g }) => {
+    const el = document.getElementById('c-' + g), d = DAT[g] || {}, a = ANT[g] || {};
+    const est = estadoDe(DAT[g]); if (est === 'ok') ok++;
+    const e = el.querySelector('[data-estado]'); e.className = 'estado ' + est; e.textContent = TXT_EST[est];
+    el.classList.toggle('abierto', abiertos.has(g));
+    // resumen en la cabecera
+    const ev = EVOL_M[d.evo], nRef = REF.reduce((s, r) => s + (d[r[0]] || []).length, 0);
+    el.querySelector('[data-meta]').innerHTML = [ev ? `${ev[2]} ${ev[1]}` : '', nRef ? `${nRef} en refuerzo` : '', (d.absObs || '').trim() && !d.absNo ? 'absentismo' : ''].filter(Boolean).map(esc).join(' · ') || 'Sin datos todavía';
+    // evolución
+    el.querySelectorAll('[data-evo] button').forEach(b => b.classList.toggle('on', b.dataset.v === d.evo));
+    const ea = EVOL_M[a.evo];
+    el.querySelector('[data-ant-evo]').textContent = evAnt && ea ? `En la ${evAnt[1] === 'Inicial' ? 'inicial' : evAnt[1]}: ${ea[2]} ${ea[1]}` : '';
+    // textos y casillas (sin pisar lo que alguien está escribiendo)
+    el.querySelectorAll('textarea[data-k]').forEach(t => { if (document.activeElement !== t) t.value = d[t.dataset.k] || ''; });
+    el.querySelectorAll('input[type=checkbox][data-k]').forEach(c => { c.checked = !!d[c.dataset.k]; });
+    el.querySelector('textarea[data-k="absObs"]').disabled = !!d.absNo;
+    el.querySelector('textarea[data-k="convObs"]').disabled = !!d.convNo;
+    // refuerzo
+    el.querySelectorAll('[data-ref]').forEach(box => {
+      const k = box.dataset.ref, lista = d[k] || [], prev = a[k] || [];
+      box.querySelector('[data-chips]').innerHTML = lista.map((n, i) => `<span class="chip">${esc(n)}<button type="button" data-i="${i}" title="Quitar">✕</button></span>`).join('');
+      box.querySelector('[data-n]').textContent = lista.length;
+      const faltan = prev.filter(n => !lista.some(x => x.toLowerCase() === n.toLowerCase()));
+      box.querySelector('[data-ant]').innerHTML = evAnt && prev.length
+        ? `<span>Antes: ${prev.map(esc).join(', ')}</span>${faltan.length ? ` · <a>↺ Traer</a>` : ''}` : '';
+    });
+    el.querySelector('[data-ultima]').textContent = d._por ? `Última edición: ${d._por}${d._t ? ', ' + haceCuanto(d._t) : ''}` : '';
+  });
+  $('#numOk').textContent = ok;
+  $('#barra').style.width = (ok / CURSOS.length * 100) + '%';
+  $('#navCursos').innerHTML = CICLOS.map((ci, i) => (i ? '<span class="nav-sep"></span>' : '') + ci.cursos.map(([g, , corto]) => {
+    const est = estadoDe(DAT[g]);
+    return `<button data-ir="${g}" title="${TXT_EST[est]}"><span class="punto ${est}"></span>${ci.id === 'inf' ? corto + ' años' : corto}</button>`;
+  }).join('')).join('');
+  $('#navCursos').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => {
+    const el = document.getElementById('c-' + b.dataset.ir);
+    abiertos.add(b.dataset.ir); el.classList.add('abierto');
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+function haceCuanto(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'ahora mismo'; if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`;
+  return new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}
+
+/* ---------- Guardar ---------- */
+async function guardar(g, cambios) {
+  DAT[g] = Object.assign({}, DAT[g], cambios);
+  refrescarTodo();
+  aviso('Guardando…', 'esp');
+  try {
+    await db.ref(`${RAIZ}/${CA}/${EV}/${g}`).update(Object.assign({}, cambios, { _por: yo, _t: firebase.database.ServerValue.TIMESTAMP }));
+    aviso('Guardado ✓');
+  } catch (e) { console.warn(e); aviso('No se ha podido guardar', 'mal', 5000); }
+}
+let hAviso;
+function aviso(t, tipo = '', ms = 1800) {
+  const el = $('#guardado'); $('#guardadoTxt').textContent = t;
+  el.className = 'guardado ver ' + tipo; clearTimeout(hAviso);
+  if (tipo !== 'esp') hAviso = setTimeout(() => el.classList.remove('ver'), ms);
+}
+
+/* ---------- Novedades (una sola vez por dispositivo) ---------- */
+const NOV = 'sesiones-novedades-v1';
+try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
+$('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
+</script>
+</body>
+</html>
