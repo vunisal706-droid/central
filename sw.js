@@ -1,4 +1,4 @@
-const CACHE_NAME = 'capitoolsapp-v3-b2612141348';
+const CACHE_NAME = 'capitoolsapp-v3-b2612141350';
 const urlsToCache = [
   './index.html',
   './manifest.json',
