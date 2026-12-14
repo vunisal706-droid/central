@@ -236,6 +236,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
       <div class="panel-fila">
         <div class="nav-cursos" id="navCursos"></div>
         <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn peq pri" id="btnPrompt">📝 Prompt para los informes</button>
           <button class="btn peq" id="btnAbrir">Abrir todo</button>
           <button class="btn peq" id="btnCerrar">Cerrar todo</button>
         </div>
@@ -247,10 +248,23 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 
 <div class="guardado" id="guardado"><span class="p"></span><span id="guardadoTxt">Guardado</span></div>
 
+<div class="velo" id="veloPrompt" role="dialog" aria-modal="true">
+  <div class="hoja" style="max-width:720px">
+    <h3 id="promptTit">📝 Prompt para los informes</h3>
+    <p style="margin-bottom:10px">Cópialo y pégalo en Claude o Gemini. Los nombres del refuerzo van solo con iniciales; revisa que en los textos libres no haya nombres completos.</p>
+    <textarea id="promptTxt" readonly style="min-height:320px;font:13px/1.45 ui-monospace,Consolas,monospace"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn pri" id="btnCopiar">📋 Copiar</button>
+      <button class="btn" id="btnTxt">⬇️ Descargar .txt</button>
+      <button class="btn" id="btnPromptCerrar" style="margin-left:auto">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="velo" id="veloNov" role="dialog" aria-modal="true">
   <div class="hoja">
     <h3>✨ Novedad</h3>
-    <p>La evaluación elegida sale ahora rodeada de rojo.</p>
+    <p>Nuevo botón «📝 Prompt para los informes»: prepara un prompt con todos los datos para que la IA redacte el informe de cada curso. También hay uno dentro de cada curso.</p>
     <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
   </div>
 </div>
@@ -422,7 +436,7 @@ function tarjeta(g, nom, corto) {
           <textarea data-k="dificultades" placeholder="Dificultades detectadas en el grupo…"></textarea>
         </div>
       </div>
-      <div class="pie-curso"><span data-ultima></span></div>
+      <div class="pie-curso"><span data-ultima></span><button type="button" class="btn peq" data-prompt-curso>📝 Prompt de este curso</button></div>
     </div>
   </article>`;
 }
@@ -540,8 +554,82 @@ function aviso(t, tipo = '', ms = 1800) {
   if (tipo !== 'esp') hAviso = setTimeout(() => el.classList.remove('ver'), ms);
 }
 
+
+/* ---------- Prompt para los informes ---------- */
+const iniciales = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join('');
+function bloqueCurso(c) {
+  const g = c.id, d = DAT[g] || {}, a = ANT[g] || {}, i = EVS.findIndex(e => e[0] === EV), evAnt = i > 0 ? { ini: 'la evaluación inicial', e1: 'la primera evaluación', e2: 'la segunda evaluación' }[EVS[i - 1][0]] : null;
+  const evo = EVOL_M[d.evo], evoA = EVOL_M[a.evo];
+  const L = [];
+  L.push(`### ${c.ciclo.id === 'inf' ? 'Infantil ' + c.nom : c.nom}`);
+  L.push(`- Evolución general del grupo: ${evo ? evo[1] : 'sin indicar'}${evAnt && evoA ? ` (en ${evAnt}: ${evoA[1]})` : ''}`);
+  if ((d.obs || '').trim()) L.push(`- Observaciones: ${d.obs.trim()}`);
+  L.push('- Alumnado de refuerzo:');
+  refsDe(g).forEach(([k, n]) => {
+    const act = (d[k] || []).map(iniciales), ant = (a[k] || []).map(iniciales);
+    let t = `  - ${n}: ${act.length ? act.join(', ') : 'nadie'}`;
+    if (evAnt && ant.length) {
+      const nuevos = act.filter(x => !ant.includes(x)), salen = ant.filter(x => !act.includes(x));
+      t += ` (en ${evAnt}: ${ant.join(', ')}${nuevos.length ? `; entran: ${nuevos.join(', ')}` : ''}${salen.length ? `; salen: ${salen.join(', ')}` : ''})`;
+    }
+    L.push(t);
+  });
+  L.push(`- Absentismo: ${d.absNo ? 'no hay absentismo' : ((d.absObs || '').trim() || 'sin indicar')}`);
+  L.push(`- Convivencia: ${d.convNo ? 'sin incidencias' : ((d.convObs || '').trim() || 'sin indicar')}`);
+  if ((d.derivar || '').trim()) L.push(`- Alumnado a derivar o revisar: ${d.derivar.trim()}`);
+  if ((d.dificultades || '').trim()) L.push(`- Dificultades: ${d.dificultades.trim()}`);
+  return L.join('\n');
+}
+function hacerPrompt(lista) {
+  const evN = EVS.find(e => e[0] === EV)[1], ca = CA.replace('-', '/'); const evL = { ini: 'inicial', e1: 'primera', e2: 'segunda', fin: 'final' }[EV];
+  const uno = lista.length === 1;
+  const P = [];
+  P.push(`Eres la dirección del CEIP Capitulaciones (Santa Fe, Granada), un colegio público de Infantil y Primaria en Zona de Transformación Social. Redacta ${uno ? 'un informe' : 'un informe por cada curso'} de la sesión de la ${evL} evaluación del curso ${ca}, a partir de los datos registrados por el equipo directivo que tienes abajo.`);
+  P.push('');
+  P.push('INSTRUCCIONES');
+  P.push(`- ${uno ? 'Un documento' : 'Un apartado por curso, en el orden de los datos, cada uno empezando en página nueva'}, con estos subapartados: 1. Evolución general del grupo; 2. Alumnado de refuerzo; 3. Absentismo; 4. Convivencia; 5. Alumnado a derivar o revisar; 6. Dificultades detectadas; 7. Propuestas de mejora.`);
+  P.push('- Redacta en castellano estándar, registro formal y claro, frases cortas. No inventes datos: usa solo lo que aparece abajo. Si un apartado no tiene datos, escribe «Sin información registrada».');
+  P.push('- Escribe al alumnado SOLO con las iniciales que aparecen en los datos. Si en algún texto libre aparece un nombre completo, sustitúyelo por sus iniciales.');
+  P.push('- Cuando haya datos de la evaluación anterior, compara: si la evolución mejora o empeora y qué alumnado entra o sale del refuerzo.');
+  P.push('- En «Propuestas de mejora», propón medidas concretas y realistas que se deduzcan de los datos (refuerzo, coordinación con PT/AL, contacto con familias, seguimiento del absentismo o de la convivencia).');
+  P.push(`- En Infantil el refuerzo se organiza por las áreas de Infantil; en Primaria, por Matemáticas, Lengua, o Lengua y Matemáticas.`);
+  if (!uno) P.push('- Al final, añade un breve resumen de todo el centro: grupos con mejor y peor evolución, número total de alumnado en refuerzo y casos de absentismo o convivencia a vigilar.');
+  P.push('- Entrégalo en un documento Word (.docx) en vertical, con título, fecha y espacio para la firma de la dirección.');
+  P.push('');
+  P.push(`DATOS · Curso ${ca} · ${evL.charAt(0).toUpperCase() + evL.slice(1)} evaluación`);
+  P.push('');
+  lista.forEach(c => { P.push(bloqueCurso(c)); P.push(''); });
+  return P.join('\n');
+}
+let promptNombre = '';
+function abrirPrompt(lista) {
+  $('#promptTxt').value = hacerPrompt(lista);
+  const evN = EVS.find(e => e[0] === EV)[1];
+  $('#promptTit').textContent = lista.length === 1 ? `📝 Prompt · ${lista[0].nom}` : '📝 Prompt para los informes de todos los cursos';
+  promptNombre = `Prompt informe ${lista.length === 1 ? lista[0].nom : 'todos los cursos'} ${evN} ${CA}.txt`.replace(/[º.ª]/g, '').replace(/\s+/g, ' ');
+  $('#veloPrompt').classList.add('abierto');
+}
+$('#btnPrompt').onclick = () => abrirPrompt(CURSOS);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-prompt-curso]'); if (!b) return;
+  e.stopPropagation();
+  const g = b.closest('.curso').dataset.g; abrirPrompt(CURSOS.filter(c => c.id === g));
+});
+$('#btnPromptCerrar').onclick = () => $('#veloPrompt').classList.remove('abierto');
+$('#veloPrompt').addEventListener('click', e => { if (e.target.id === 'veloPrompt') $('#veloPrompt').classList.remove('abierto'); });
+$('#btnCopiar').onclick = async () => {
+  const t = $('#promptTxt');
+  try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+  aviso('Prompt copiado ✓');
+};
+$('#btnTxt').onclick = () => {
+  const blob = new Blob([$('#promptTxt').value], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = promptNombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'sesiones-novedades-v6';
+const NOV = 'sesiones-novedades-v7';
 try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
 $('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
 </script>
