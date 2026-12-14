@@ -70,10 +70,14 @@ main{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
 .panel{background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.95);border-radius:var(--r);box-shadow:var(--sombra);padding:18px 20px;display:grid;gap:16px}
 .panel-fila{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .etq{font:700 .72rem var(--texto);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:6px}
-.seg{display:inline-flex;background:#EEF2F9;border-radius:14px;padding:4px;gap:2px}
-.seg button{border:none;background:transparent;font:700 .9rem var(--display);color:var(--muted);padding:9px 16px;border-radius:11px;cursor:pointer;transition:.18s}
-.seg button.on{background:#fff;color:var(--azul);box-shadow:0 2px 8px rgba(11,31,58,.1)}
-select.ca{border:1px solid var(--linea);border-radius:12px;padding:9px 12px;font:600 .9rem var(--texto);background:#fff;color:var(--tinta)}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:2px solid var(--c);background:var(--cc);font:800 .95rem var(--display);color:var(--ct);padding:9px 18px;border-radius:12px;cursor:pointer;transition:.18s}
+.seg button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,31,58,.1)}
+.seg button.on{background:var(--c);color:#fff;box-shadow:0 6px 16px var(--cs)}
+.seg button.on::before{content:'✓ '}
+.etq{display:inline-block;padding:5px 10px;border-radius:99px;color:#fff!important;background:linear-gradient(135deg,#2E63E6,#5A47E6)}
+.etq.ev{background:linear-gradient(135deg,#0FB5B5,#2E63E6)}
+select.ca{border:2px solid #2E63E6;border-radius:12px;padding:9px 14px;font:800 .95rem var(--display);background:#EAF0FE;color:#1E46B0;cursor:pointer}
 .progreso{flex:1;min-width:220px}
 .progreso .txt{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-bottom:6px}
 .progreso .txt b{color:var(--ok)}
@@ -205,7 +209,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
     <div class="panel">
       <div class="panel-fila">
         <div><span class="etq">Curso</span><select class="ca" id="selCA"></select></div>
-        <div><span class="etq">Evaluación</span><div class="seg" id="segEv"></div></div>
+        <div><span class="etq ev">Evaluación</span><div class="seg" id="segEv"></div></div>
         <div class="progreso">
           <div class="txt"><span>Cursos completos</span><span><b id="numOk">0</b> de <span id="numTot">9</span></span></div>
           <div class="barra"><i id="barra"></i></div>
@@ -228,7 +232,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 <div class="velo" id="veloNov" role="dialog" aria-modal="true">
   <div class="hoja">
     <h3>✨ Novedad</h3>
-    <p>En Infantil, el refuerzo ya aparece por sus tres áreas: Crecimiento en Armonía, Descubrimiento y Exploración del Entorno, y Comunicación y Representación de la Realidad.</p>
+    <p>El curso y la evaluación se ven ahora con colores: cada evaluación tiene el suyo.</p>
     <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
   </div>
 </div>
@@ -261,6 +265,7 @@ const CICLOS = [
 ];
 const CURSOS = CICLOS.flatMap(c => c.cursos.map(([id, nom, corto]) => ({ id, nom, corto, ciclo: c })));
 const EVS = [['ini', 'Inicial'], ['e1', '1.ª'], ['e2', '2.ª'], ['fin', 'Final']];
+const EV_COL = { ini: ['#0FA3A3', '#E2F8F8', '#0A7272', 'rgba(15,163,163,.35)'], e1: ['#2E63E6', '#EAF0FE', '#1E46B0', 'rgba(46,99,230,.35)'], e2: ['#7B5CF0', '#F1ECFE', '#5B3CC4', 'rgba(123,92,240,.35)'], fin: ['#E07A1F', '#FFF1E4', '#A24F0B', 'rgba(224,122,31,.35)'] };
 const EVOL = [
   ['mpos', 'Muy positiva', '🌟', '#0E9F6E', '#E3F7EF', '#0A7A55'],
   ['pos', 'Positiva', '😊', '#22B573', '#EAF8EF', '#137A47'],
@@ -318,7 +323,7 @@ function iniciar() {
   conectar();
 }
 function pintarSeg() {
-  $('#segEv').innerHTML = EVS.map(([id, n]) => `<button data-ev="${id}" class="${id === EV ? 'on' : ''}">${n}</button>`).join('');
+  $('#segEv').innerHTML = EVS.map(([id, n]) => { const c = EV_COL[id]; return `<button data-ev="${id}" class="${id === EV ? 'on' : ''}" style="--c:${c[0]};--cc:${c[1]};--ct:${c[2]};--cs:${c[3]}">${n}</button>`; }).join('');
   $('#segEv').querySelectorAll('button').forEach(b => b.onclick = () => { EV = b.dataset.ev; pintarSeg(); conectar(); });
 }
 $('#btnAbrir').onclick = () => { CURSOS.forEach(c => abiertos.add(c.id)); document.querySelectorAll('.curso').forEach(e => e.classList.add('abierto')); };
@@ -518,7 +523,7 @@ function aviso(t, tipo = '', ms = 1800) {
 }
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'sesiones-novedades-v3';
+const NOV = 'sesiones-novedades-v4';
 try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
 $('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
 </script>
