@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sesiones de evaluación · CEIP Capitulaciones</title>
+<title>ReSesiones · CEIP Capitulaciones</title>
 <meta name="theme-color" content="#EEF4FF">
 <link rel="icon" href="../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 <header class="cab">
   <a class="volver" href="../" title="Volver a Capitoolappciones">← <span>Capitoolappciones</span></a>
   <img src="logo.png" alt="CEIP Capitulaciones">
-  <h1>Sesiones de evaluación<small>Equipo directivo · CEIP Capitulaciones</small></h1>
+  <h1>ReSesiones<small>Registro de las sesiones de evaluación · Equipo directivo</small></h1>
   <div class="esp"></div>
   <span class="quien" id="quien"></span>
   <button class="btn peq oculto" id="btnSalir">Salir</button>
@@ -186,8 +186,8 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
   <!-- ACCESO -->
   <section class="login" id="login">
     <img src="logo.png" alt="CEIP Capitulaciones">
-    <h2>Sesiones de evaluación</h2>
-    <p class="sub">Solo para el equipo directivo</p>
+    <h2>ReSesiones</h2>
+    <p class="sub">Registro de las sesiones de evaluación · Solo para el equipo directivo</p>
     <label for="seQuien">¿Quién eres?</label>
     <select id="seQuien">
       <option value="vunisal706">Víctor · Dirección</option>
@@ -228,7 +228,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 <div class="velo" id="veloNov" role="dialog" aria-modal="true">
   <div class="hoja">
     <h3>✨ Novedad</h3>
-    <p>Nueva app para registrar las sesiones de evaluación de todos los cursos, de Infantil 3 años a 6.º. Todo se guarda solo mientras escribís.</p>
+    <p>La app estrena nombre: ahora se llama <b>ReSesiones</b>.</p>
     <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
   </div>
 </div>
@@ -516,7 +516,7 @@ function aviso(t, tipo = '', ms = 1800) {
 }
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'sesiones-novedades-v1';
+const NOV = 'sesiones-novedades-v2';
 try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
 $('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
 </script>
