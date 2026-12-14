@@ -638,13 +638,14 @@ const PLANTILLAS=[
     titulo:v=>'Nota informativa · Piojos',
     async html(v){
       const u=await logoData(), AZ='color:#1f2f7a';
-      const celda='<p><img src="'+u+'" alt="" style="width:30px"> <b style="'+AZ+';font-size:11pt">CEIP Capitulaciones</b>   <span class="r-etq"><b>NOTA INFORMATIVA</b></span></p><hr>'+
-        '<p style="text-align:center"><b style="'+AZ+';font-size:10.5pt">'+esc(v.titulo.toUpperCase())+'</b></p>'+
-        '<p>Estimadas familias: '+esc(v.texto)+'</p>'+
-        '<p class="r-aviso"><b>'+esc(v.aviso)+'</b></p>'+
-        (v.cierre?'<p>'+esc(v.cierre)+'</p>':'')+
-        (v.gracias?'<p>'+esc(v.gracias)+(/[.!]$/.test(v.gracias)?'':'.')+'</p>':'')+
-        '<p style="text-align:right"><i style="'+AZ+'">'+esc(v.firma)+'</i></p>';
+      const F='font-size:12pt;line-height:1.25;margin:0 0 5pt';
+      const celda='<p><img src="'+u+'" alt="" style="width:34px"> <b style="'+AZ+';font-size:12.5pt">CEIP Capitulaciones</b>   <span class="r-etq"><b>NOTA INFORMATIVA</b></span></p><hr>'+
+        '<p style="text-align:center;margin:2pt 0 6pt"><b style="'+AZ+';font-size:12.5pt">'+esc(v.titulo.toUpperCase())+'</b></p>'+
+        '<p style="'+F+'">Estimadas familias: '+esc(v.texto)+'</p>'+
+        '<p class="r-aviso" style="'+F+'"><b>'+esc(v.aviso)+'</b></p>'+
+        (v.cierre?'<p style="'+F+'">'+esc(v.cierre)+'</p>':'')+
+        (v.gracias?'<p style="'+F+'">'+esc(v.gracias)+(/[.!]$/.test(v.gracias)?'':'.')+'</p>':'')+
+        '<p style="text-align:right;font-size:12pt"><i style="'+AZ+'">'+esc(v.firma)+'</i></p>';
       return seisPorFolio(celda);
     } },
   { id:'certificado-acuerdo', nombre:'Certificado de acuerdo del Consejo Escolar o del Claustro', ay:'Lo firma la Secretaria con el visto bueno del Director.',
