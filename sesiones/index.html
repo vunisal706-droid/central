@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReSesiones · CEIP Capitulaciones</title>
-<meta name="theme-color" content="#EEF4FF">
+<meta name="theme-color" content="#FFFEFA">
 <link rel="icon" href="../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -26,15 +26,22 @@ body{font-family:var(--texto);color:var(--tinta);background:#F4F7FD;letter-spaci
 :focus-visible{outline:3px solid #8FD9D9;outline-offset:2px}
 .oculto{display:none!important}
 
-/* Fondo animado claro */
-.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(120deg,#F3F7FF,#F6F2FF 45%,#EEFBFA);background-size:200% 200%;animation:tono 24s ease-in-out infinite}
-.fondo i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:flota 26s ease-in-out infinite}
-.fondo i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:#CFE0FF}
-.fondo i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:10vh;background:#E4D9FF;animation-delay:-8s;animation-duration:32s}
-.fondo i:nth-child(3){width:42vw;height:42vw;left:25vw;bottom:-18vw;background:#C9F2EE;animation-delay:-15s;animation-duration:29s}
-@keyframes flota{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vw,4vh) scale(1.08)}66%{transform:translate(-4vw,6vh) scale(.95)}}
-@keyframes tono{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@media (prefers-reduced-motion:reduce){.fondo,.fondo i{animation:none}}
+/* Fondo: cuaderno de actas */
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background-color:#FFFEFA;
+  background-image:linear-gradient(rgba(70,110,180,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,180,.11) 1px,transparent 1px),
+  linear-gradient(rgba(70,110,180,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,180,.05) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.fondo .margen{position:absolute;top:0;bottom:0;left:64px;width:2px;background:#F08A8A;opacity:.55;animation:tinta 30s linear infinite}
+.fondo .margen::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:1px;background:inherit;opacity:.6}
+.fondo .agujeros{position:absolute;left:20px;top:0;bottom:0;width:18px;background:radial-gradient(circle at 9px 9px,#E9EDF4 7px,rgba(11,31,58,.08) 8px,transparent 9px) 0 60px/18px 170px repeat-y}
+.fondo svg{position:absolute;inset:0;width:100%;height:100%}
+.fondo path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.28;stroke-dasharray:1200;stroke-dashoffset:1200;animation:dibuja 16s ease-in-out infinite}
+.fondo path:nth-child(2){animation-delay:-4s}.fondo path:nth-child(3){animation-delay:-8s}.fondo path:nth-child(4){animation-delay:-12s}
+.fondo path:nth-child(5){animation-delay:-2s}.fondo path:nth-child(6){animation-delay:-10s}
+@keyframes dibuja{0%{stroke-dashoffset:1200;opacity:0}8%{opacity:.28}45%,70%{stroke-dashoffset:0;opacity:.28}90%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes tinta{0%,100%{background:#F08A8A}25%{background:#E9A23B}50%{background:#7B9BF0}75%{background:#4CC2A0}}
+@media (prefers-reduced-motion:reduce){.fondo *{animation:none!important}.fondo path{stroke-dashoffset:0}}
+@media (max-width:640px){.fondo .margen{left:30px}.fondo .agujeros{display:none}}
 
 /* Cabecera */
 .cab{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px max(18px,calc((100vw - 1180px)/2 + 18px));
@@ -175,7 +182,16 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 </style>
 </head>
 <body>
-<div class="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="fondo" aria-hidden="true"><span class="agujeros"></span><span class="margen"></span>
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <path stroke="#2E63E6" d="M120 150 C 220 140, 320 158, 420 146 S 600 150, 700 144"/>
+    <path stroke="#7B5CF0" d="M1020 240 c 40 -8 90 6 140 -2 s 100 4 160 -4"/>
+    <path stroke="#0FA3A3" d="M180 620 l 18 20 l 34 -42"/>
+    <path stroke="#E07A1F" d="M960 700 C 1040 690, 1120 712, 1220 698 S 1330 700, 1380 694"/>
+    <path stroke="#22B573" d="M1240 470 l 18 20 l 34 -42"/>
+    <path stroke="#DC3D3D" d="M560 800 c 60 -30 140 -30 200 0 c -60 30 -140 30 -200 0"/>
+  </svg>
+</div>
 
 <header class="cab">
   <a class="volver" href="../" title="Volver a Capitoolappciones">← <span>Capitoolappciones</span></a>
@@ -232,7 +248,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 <div class="velo" id="veloNov" role="dialog" aria-modal="true">
   <div class="hoja">
     <h3>✨ Novedad</h3>
-    <p>El curso y la evaluación se ven ahora con colores: cada evaluación tiene el suyo.</p>
+    <p>Nuevo fondo de cuaderno de actas.</p>
     <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
   </div>
 </div>
@@ -523,7 +539,7 @@ function aviso(t, tipo = '', ms = 1800) {
 }
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'sesiones-novedades-v4';
+const NOV = 'sesiones-novedades-v5';
 try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
 $('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
 </script>
