@@ -228,7 +228,7 @@ input.chip-in{padding:9px 12px;font-size:.88rem;border-radius:11px}
 <div class="velo" id="veloNov" role="dialog" aria-modal="true">
   <div class="hoja">
     <h3>✨ Novedad</h3>
-    <p>La app estrena nombre: ahora se llama <b>ReSesiones</b>.</p>
+    <p>En Infantil, el refuerzo ya aparece por sus tres áreas: Crecimiento en Armonía, Descubrimiento y Exploración del Entorno, y Comunicación y Representación de la Realidad.</p>
     <button class="btn pri" id="btnNovOk" style="width:100%;justify-content:center">Entendido</button>
   </div>
 </div>
@@ -270,6 +270,8 @@ const EVOL = [
 ];
 const EVOL_M = Object.fromEntries(EVOL.map(e => [e[0], e]));
 const REF = [['refMat', 'Matemáticas', '🔢', 'mat'], ['refLen', 'Lengua', '📖', 'len'], ['refAmb', 'Lengua y Matemáticas', '🧩', 'amb']];
+const REF_INF = [['refCrec', 'Crecimiento en Armonía', '🌱', 'mat'], ['refDesc', 'Descubrimiento y Exploración del Entorno', '🔍', 'len'], ['refCom', 'Comunicación y Representación de la Realidad', '💬', 'amb']];
+const refsDe = g => g.startsWith('i') ? REF_INF : REF;
 
 function caActual() { const d = new Date(), y = d.getFullYear(); return d.getMonth() >= 8 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`; }
 function evPorFecha() { const m = new Date().getMonth(); return m >= 8 && m <= 10 ? 'ini' : (m === 11 || m <= 1) ? 'e1' : m <= 3 ? 'e2' : 'fin'; }
@@ -363,7 +365,7 @@ function tarjeta(g, nom, corto) {
       </div>
       <div class="bloque">
         <div class="bloque-tit"><span class="num">3</span>Alumnado de refuerzo</div>
-        <div class="rej3">${REF.map(([k, n, ic, cls]) => `
+        <div class="rej3">${refsDe(g).map(([k, n, ic, cls]) => `
           <div class="ref ${cls}" data-ref="${k}">
             <h4>${ic} ${n}<span class="n" data-n>0</span></h4>
             <div class="chips" data-chips></div>
@@ -439,11 +441,11 @@ function engancharCurso(el) {
 }
 const lista_ = (g, k) => [...(((DAT[g] || {})[k]) || [])];
 
-function estadoDe(d) {
+function estadoDe(d, g) {
   if (!d) return 'pend';
   const abs = d.absNo || (d.absObs || '').trim(), conv = d.convNo || (d.convObs || '').trim();
   if (d.evo && abs && conv) return 'ok';
-  const algo = d.evo || ['obs', 'absObs', 'convObs', 'derivar', 'dificultades'].some(k => (d[k] || '').trim()) || d.absNo || d.convNo || REF.some(r => (d[r[0]] || []).length);
+  const algo = d.evo || ['obs', 'absObs', 'convObs', 'derivar', 'dificultades'].some(k => (d[k] || '').trim()) || d.absNo || d.convNo || refsDe(g).some(r => (d[r[0]] || []).length);
   return algo ? 'curso' : 'pend';
 }
 const TXT_EST = { pend: 'Pendiente', curso: 'En curso', ok: 'Completo' };
@@ -453,11 +455,11 @@ function refrescarTodo() {
   const evAnt = EVS[EVS.findIndex(e => e[0] === EV) - 1];
   CURSOS.forEach(({ id: g }) => {
     const el = document.getElementById('c-' + g), d = DAT[g] || {}, a = ANT[g] || {};
-    const est = estadoDe(DAT[g]); if (est === 'ok') ok++;
+    const est = estadoDe(DAT[g], g); if (est === 'ok') ok++;
     const e = el.querySelector('[data-estado]'); e.className = 'estado ' + est; e.textContent = TXT_EST[est];
     el.classList.toggle('abierto', abiertos.has(g));
     // resumen en la cabecera
-    const ev = EVOL_M[d.evo], nRef = REF.reduce((s, r) => s + (d[r[0]] || []).length, 0);
+    const ev = EVOL_M[d.evo], nRef = refsDe(g).reduce((s, r) => s + (d[r[0]] || []).length, 0);
     el.querySelector('[data-meta]').innerHTML = [ev ? `${ev[2]} ${ev[1]}` : '', nRef ? `${nRef} en refuerzo` : '', (d.absObs || '').trim() && !d.absNo ? 'absentismo' : ''].filter(Boolean).map(esc).join(' · ') || 'Sin datos todavía';
     // evolución
     el.querySelectorAll('[data-evo] button').forEach(b => b.classList.toggle('on', b.dataset.v === d.evo));
@@ -482,7 +484,7 @@ function refrescarTodo() {
   $('#numOk').textContent = ok;
   $('#barra').style.width = (ok / CURSOS.length * 100) + '%';
   $('#navCursos').innerHTML = CICLOS.map((ci, i) => (i ? '<span class="nav-sep"></span>' : '') + ci.cursos.map(([g, , corto]) => {
-    const est = estadoDe(DAT[g]);
+    const est = estadoDe(DAT[g], g);
     return `<button data-ir="${g}" title="${TXT_EST[est]}"><span class="punto ${est}"></span>${ci.id === 'inf' ? corto + ' años' : corto}</button>`;
   }).join('')).join('');
   $('#navCursos').querySelectorAll('[data-ir]').forEach(b => b.onclick = () => {
@@ -516,7 +518,7 @@ function aviso(t, tipo = '', ms = 1800) {
 }
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'sesiones-novedades-v2';
+const NOV = 'sesiones-novedades-v3';
 try { if (!localStorage.getItem(NOV)) setTimeout(() => $('#veloNov').classList.add('abierto'), 600); } catch (e) {}
 $('#btnNovOk').onclick = () => { try { localStorage.setItem(NOV, '1'); } catch (e) {} $('#veloNov').classList.remove('abierto'); };
 </script>
