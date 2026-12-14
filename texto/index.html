@@ -142,7 +142,8 @@ button,select,input{font-family:inherit}
   .hoja img.sel{outline:0}
   .salto{border:0;margin:0;height:0;page-break-after:always;break-after:page}.salto span{display:none}
   .hoja *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  @page{size:A4;margin:25mm}
+  @page{size:A4;margin:0}
+  .hoja{padding:25mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 }
 
 /* reglas */
@@ -497,7 +498,8 @@ function aplicarMargenes(m={}){ paginarLuego();
   hoja.style.setProperty('--mt',estadoMargenes.top+'cm');hoja.style.setProperty('--mr',estadoMargenes.right+'cm');
   hoja.style.setProperty('--mb',estadoMargenes.bottom+'cm');hoja.style.setProperty('--ml',estadoMargenes.left+'cm');
   let st=$('estilo-pagina-print');if(!st){st=document.createElement('style');st.id='estilo-pagina-print';document.head.appendChild(st);}
-  st.textContent='@media print{@page{size:A4;margin:'+estadoMargenes.top+'cm '+estadoMargenes.right+'cm '+estadoMargenes.bottom+'cm '+estadoMargenes.left+'cm}}';
+  // margen 0 en la página (así el navegador no imprime fecha, título ni dirección) y los márgenes van dentro de la hoja
+  st.textContent='@media print{@page{size:A4;margin:0}.hoja{padding:'+estadoMargenes.top+'cm '+estadoMargenes.right+'cm '+estadoMargenes.bottom+'cm '+estadoMargenes.left+'cm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}}';
 }
 $('b-pagina').addEventListener('click',()=>{
   const m=estadoMargenes;
@@ -638,14 +640,14 @@ const PLANTILLAS=[
     titulo:v=>'Nota informativa · Piojos',
     async html(v){
       const u=await logoData(), AZ='color:#1f2f7a';
-      const F='font-size:12pt;line-height:1.25;margin:0 0 5pt';
+      const F='font-size:10.5pt;line-height:1.25;margin:0 0 5pt';
       const celda='<p><img src="'+u+'" alt="" style="width:34px"> <b style="'+AZ+';font-size:12.5pt">CEIP Capitulaciones</b>   <span class="r-etq"><b>NOTA INFORMATIVA</b></span></p><hr>'+
         '<p style="text-align:center;margin:2pt 0 6pt"><b style="'+AZ+';font-size:12.5pt">'+esc(v.titulo.toUpperCase())+'</b></p>'+
         '<p style="'+F+'">Estimadas familias: '+esc(v.texto)+'</p>'+
         '<p class="r-aviso" style="'+F+'"><b>'+esc(v.aviso)+'</b></p>'+
         (v.cierre?'<p style="'+F+'">'+esc(v.cierre)+'</p>':'')+
         (v.gracias?'<p style="'+F+'">'+esc(v.gracias)+(/[.!]$/.test(v.gracias)?'':'.')+'</p>':'')+
-        '<p style="text-align:right;font-size:12pt"><i style="'+AZ+'">'+esc(v.firma)+'</i></p>';
+        '<p style="text-align:right;font-size:10.5pt"><i style="'+AZ+'">'+esc(v.firma)+'</i></p>';
       return seisPorFolio(celda);
     } },
   { id:'certificado-acuerdo', nombre:'Certificado de acuerdo del Consejo Escolar o del Claustro', ay:'Lo firma la Secretaria con el visto bueno del Director.',
