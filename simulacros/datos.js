@@ -1,5 +1,5 @@
 /* Planos, aulas, rutas e incidentes. Fuente: Plan de Autoprotección 2026/27 y correcciones de Dirección (23/12/2026). */
-const VALIDADO = false; /* poner true cuando Dirección confirme las rutas: quita el aviso y el «Borrador» de las hojas */
+const VALIDADO = true; /* rutas validadas por Dirección el 23/12/2026; con false vuelven el aviso y el «Borrador» de las hojas */
 const N = [10, 130], S = [166, 286], CY = 148;
 const COL = { e: '#e8590c', c: '#2563eb', d: '#0b8457' };
 const CLARO = { e: '#ffe3d1', c: '#d8e6ff', d: '#cdf1df', n: '#ffffff' };
