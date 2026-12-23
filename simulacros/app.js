@@ -19,26 +19,28 @@ let pl = 'p2', mi = '', foco = valido(qs.get('foco') || ''), andando = false;
 $('#miAula').innerHTML = '<option value="">Todas las aulas</option>' + opciones(a => a.tipo !== 'z' && a.id !== 'alm', mi); $('#foco').innerHTML = opFoco(foco);
 const plano = new Plano($('#svg'));
 function pintarRutas() {
-  andando = false; $('#btnVer').textContent = mi ? 'Ver el recorrido de mi aula' : pl === 'ext' ? 'Ver el recorrido por el patio' : 'Ver el recorrido de esta planta';
-  $('#plantas').innerHTML = Object.entries(PLANTAS).map(([k, n]) => `<button data-p="${k}" class="${k === pl ? 'on' : ''}" aria-pressed="${k === pl}">${n}</button>`).join('');
+  andando = false; $('#btnVer span').textContent = mi ? 'Ver el recorrido de mi aula' : pl === 'ext' ? 'Ver el recorrido por el patio' : 'Ver el recorrido de esta planta';
+  $('#edif').innerHTML = svgEdificio(pl, mi, foco); $('#plantas').innerHTML = Object.entries(PLANTAS).map(([k, n]) => `<button data-p="${k}" class="${k === pl ? 'on' : ''}" aria-pressed="${k === pl}">${n}</button>`).join('');
   const a = mi && aula(mi), t = a && tramos(a, foco).find(t => t.pl === pl);
-  plano.escena(pl, a ? (t ? t.g : []) : gruposPlanta(pl, foco), { foco, solo: a && a.pl === pl ? mi : '', toca: true });
+  plano.escena(pl, a ? (t ? t.g : []) : gruposPlanta(pl, foco), { foco, solo: a && a.pl === pl ? mi : '', fila: FILAS.includes(mi) ? mi : '', toca: true });
   const al = $('#alFoco'); al.hidden = !foco; if (foco) al.innerHTML = `<b>Incidente en: ${esc(nomFoco(foco))}.</b> Las rutas se alejan de ese sitio.`;
   $('#btnEnviar').hidden = !foco;
+  $('#filas').hidden = pl !== 'ext' && !mi; $('#filasDib').innerHTML = svgFilas(mi);
   const h = $('#pasosAula');
   if (!a) h.innerHTML = `<h2>${PLANTAS[pl]}</h2><p style="margin:0">Elige tu aula arriba para ver solo su ruta, paso a paso.</p>`;
-  else { const R = ruta(a, foco); h.innerHTML = `<h2>${esc(a.nom)}</h2><p style="margin:0;color:var(--mu)">Salida: ${esc(R.v === 'x' ? 'ninguna segura' : a.pl === 'b' && R.v === 'c' ? 'Porche 1' : R.v === 'c' ? 'Escalera central y porche 1' : VIA[R.v])}</p><ol>${pasosRuta(a, foco).map(p => `<li>${esc(p)}</li>`).join('')}</ol>${R.cerca ? '<p class="nunca"><b>Esta ruta pasa cerca del incidente.</b> Si hay humo en el camino, no salgáis: puerta cerrada, rendijas tapadas y haceos ver por la ventana.</p>' : ''}`; }
+  else { const R = ruta(a, foco); h.innerHTML = `<h2>${esc(a.nom)}</h2><p class="sal"><i style="background:${COL[R.v] || '#dc2626'}"></i>${esc(R.v === 'x' ? 'Ninguna salida segura' : a.pl === 'b' && R.v === 'c' ? 'Porche 1' : R.v === 'c' ? 'Escalera central y porche 1' : VIA[R.v])}</p><ol class="pasos" style="--c:${COL[R.v] || '#dc2626'}">${pasosRuta(a, foco).map(p => `<li>${esc(p)}</li>`).join('')}</ol>${R.cerca ? '<p class="nunca"><b>Esta ruta pasa cerca del incidente.</b> Si hay humo en el camino, no salgáis: puerta cerrada, rendijas tapadas y haceos ver por la ventana.</p>' : ''}`; }
 }
+$('#edif').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { pl = b.dataset.p; pintarRutas(); } };
 $('#plantas').onclick = e => { const b = e.target.closest('button'); if (b) { pl = b.dataset.p; pintarRutas(); } };
 $('#miAula').onchange = e => { mi = e.target.value; ls.set('aula', mi); if (mi) pl = aula(mi).pl; pintarRutas(); };
 $('#foco').onchange = e => { foco = e.target.value; if (foco && aula(foco) && !mi) pl = aula(foco).pl; pintarRutas(); };
 const tocar = e => { const g = e.target.closest('[data-aula]'); if (!g || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); foco = foco === g.dataset.aula ? '' : g.dataset.aula; $('#foco').value = foco; pintarRutas(); };
 $('#svg').addEventListener('click', tocar); $('#svg').addEventListener('keydown', tocar);
 $('#btnVer').onclick = () => {
-  if (andando) return pintarRutas(); andando = true; $('#btnVer').textContent = 'Parar';
+  if (andando) return pintarRutas(); andando = true; $('#btnVer span').textContent = 'Parar';
   if (!mi) { return plano.andar(() => { andando = false; plano.t = setTimeout(pintarRutas, 1500); }); }
   const T = tramos(aula(mi), foco); let i = 0;
-  const sig = () => { if (i >= T.length) { andando = false; $('#btnVer').textContent = 'Ver el recorrido de mi aula'; return; } const t = T[i++]; pl = t.pl; $$('#plantas button').forEach(b => b.classList.toggle('on', b.dataset.p === pl)); plano.escena(pl, t.g, { foco, solo: aula(mi).pl === pl ? mi : '', toca: true }); plano.andar(sig); }; sig();
+  const sig = () => { if (i >= T.length) { andando = false; $('#btnVer span').textContent = 'Ver el recorrido de mi aula'; return; } const t = T[i++]; pl = t.pl; $$('#plantas button').forEach(b => b.classList.toggle('on', b.dataset.p === pl)); $('#edif').innerHTML = svgEdificio(pl, mi, foco); plano.escena(pl, t.g, { foco, solo: aula(mi).pl === pl ? mi : '', fila: FILAS.includes(mi) ? mi : '', toca: true }); plano.andar(sig); }; sig();
 };
 $('#btnEnviar').onclick = () => compartirFoco(foco);
 async function compartirFoco(f) {
@@ -53,9 +55,9 @@ $('#btnHoja').onclick = async () => {
   $('#imp').innerHTML = lista.map(a => {
     const R = ruta(a, ''), q = R.tramos[0].q, c = COL[R.v];
     return `<section class="hoja"><div class="hc"><img src="logo.png" alt=""><div><h2>${esc(a.nom)}</h2><p>Ruta de evacuación · ${PLANTAS[a.pl]} · CEIP Capitulaciones</p></div></div>
-    <svg class="pg" viewBox="${VISTA[a.pl]}" font-family="Plus Jakarta Sans, sans-serif">${svgPlanta(a.pl, { solo: a.id })}<polyline points="${q.map(p => p.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="round" marker-end="url(#fl${a.id})"/><defs><marker id="fl${a.id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${c}"/></marker></defs><circle cx="${q[0][0]}" cy="${q[0][1]}" r="10" fill="#dc2626" stroke="#fff" stroke-width="3"/><g transform="translate(${Math.max(82, Math.min(500, a.cx))} ${a.f === 'n' ? 62 : 181})"><rect x="-58" y="-14" width="116" height="20" rx="10" fill="#dc2626"/><text y="1" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">Usted está aquí</text></g></svg>
-    <ol>${pasosRuta(a, '').map(p => `<li>${esc(p)}</li>`).join('')}</ol>
-    <div class="sg"><div><b>Sirena continua</b><br>Salir. Ventanas y puerta cerradas, sin llave. Cartel «Aula revisada».</div><div><b>Tres toques de 2 segundos</b><br>Quedarse dentro. Puerta y ventanas cerradas, lejos de los cristales.</div><div><b>Si tiembla</b><br>Sin sirena. Agacharse, cubrirse y agarrarse. Se sale solo si después suena la sirena continua.</div></div>
+    <svg class="pg" viewBox="${VISTA[a.pl]}" >${svgPlanta(a.pl, { solo: a.id })}<polyline points="${q.map(p => p.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="round" marker-end="url(#fl${a.id})"/><defs><marker id="fl${a.id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${c}"/></marker></defs><circle cx="${q[0][0]}" cy="${q[0][1]}" r="10" fill="#dc2626" stroke="#fff" stroke-width="3"/>${rotulos(a.pl, { solo: a.id })}<g transform="translate(${Math.max(82, Math.min(512, a.cx))} ${['com', 'coc'].includes(a.id) ? 110 : a.f === 'n' ? 26 : a.cy > 220 ? 184 : 270})"><rect x="-56" y="-11" width="112" height="22" rx="11" fill="#dc2626"/>${rotulo(['Usted está aquí'], 0, 0, 15.5, '#fff')}</g></svg>
+    <div class="pf"><ol class="pasos" style="--c:${c}">${pasosRuta(a, '').map(p => `<li>${esc(p)}</li>`).join('')}</ol><div>${svgFilas(a.id)}</div></div>
+    <div class="sg"><div><b>Sirena continua</b><br>Salir. Ventanas y puerta cerradas, sin llave. Cartel «Aula revisada».</div><div><b>Tres toques de 2 segundos</b><br>Quedarse dentro. Puerta y ventanas cerradas, lejos de los cristales.</div><div><b>Si tiembla</b><br>En simulacro, toques cortos de dos en dos; de verdad, sin sirena. Agacharse, cubrirse y agarrarse. Se sale solo si después suena la sirena continua.</div></div>
     <div class="pie">Punto de encuentro: pista de baloncesto. No usar el ascensor. Si hay humo en esta ruta, por la otra salida. Emergencias: 112.${VALIDADO ? '' : ' <b>BORRADOR: pendiente de validar por Dirección.</b>'}</div></section>`;
   }).join('');
   await Promise.all([...$('#imp').querySelectorAll('img')].map(i => i.decode().catch(() => { }))); window.print();
@@ -65,14 +67,14 @@ $('#btnHoja').onclick = async () => {
 let ac = null, son = [];
 function callar() { son.forEach(o => { try { o.stop(); } catch (e) { } }); son = []; clearTimeout(callar.t); $$('.oir').forEach(b => b.textContent = b.dataset.t); }
 function sirena(a, d) { const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = o2.type = 'sawtooth'; o.frequency.value = 620; o2.frequency.value = 626; f.type = 'lowpass'; f.frequency.value = 2200; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.07, a + .06); g.gain.setValueAtTime(.07, a + d - .08); g.gain.linearRampToValueAtTime(0, a + d); o.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination);[o, o2].forEach(z => { z.start(a); z.stop(a + d); son.push(z); }); }
-function temblor(a, d) { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), x = b.getChannelData(0); let v = 0; for (let i = 0; i < x.length; i++) { v = v * .99 + (Math.random() * 2 - 1) * .1; x[i] = v * Math.sin(Math.PI * i / x.length) * (.7 + .3 * Math.sin(i / ac.sampleRate * 40)); } const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .8; s.buffer = b; s.connect(g); g.connect(ac.destination); s.start(a); son.push(s); }
-const DUR = { continua: 7, tres: 9, terremoto: 5 };
+const DUR = { continua: 7, tres: 9, terremoto: 8.6 };
 function oir(tipo, btn) {
   if (son.length) return callar(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const t = ac.currentTime + .05;
-  if (tipo === 'continua') sirena(t, 7); if (tipo === 'tres') [0, 3.5, 7].forEach(q => sirena(t + q, 2)); if (tipo === 'terremoto') temblor(t, 5);
+  if (tipo === 'continua') sirena(t, 7); if (tipo === 'tres') [0, 3.5, 7].forEach(q => sirena(t + q, 2)); if (tipo === 'terremoto') [0, 2.4, 4.8, 7.2].forEach(q => { sirena(t + q, .45); sirena(t + q + .75, .45); });
   btn.textContent = 'Parar'; callar.t = setTimeout(callar, DUR[tipo] * 1000 + 300);
 }
-const onda = t => `<svg viewBox="0 0 300 34" preserveAspectRatio="none" role="img" aria-label="${t === 'continua' ? 'Una barra seguida' : t === 'tres' ? 'Tres barras separadas' : 'Una línea que tiembla, sin sirena'}"><rect y="15" width="300" height="4" rx="2" fill="#fed7aa"/>${t === 'continua' ? '<rect y="5" width="300" height="24" rx="6" fill="#c2410c"/>' : t === 'tres' ? [0, 117, 233].map(x => `<rect x="${x}" y="5" width="67" height="24" rx="6" fill="#c2410c"/>`).join('') : `<polyline points="${Array.from({ length: 61 }, (_, i) => i * 5 + ',' + (17 + (i % 2 ? 1 : -1) * 13 * Math.sin(Math.PI * i / 60)).toFixed(1)).join(' ')}" fill="none" stroke="#78716c" stroke-width="3" vector-effect="non-scaling-stroke"/>`}</svg>`;
+const TRAMOS_SON = { continua: [[0, 100]], tres: [[0, 22], [39, 22], [78, 22]], terremoto: [0, 27, 54, 81].flatMap(x => [[x, 6], [x + 10, 6]]) };
+const onda = t => `<div class="onda" role="img" aria-label="${{ continua: 'Un toque seguido', tres: 'Tres toques separados', terremoto: 'Toques cortos de dos en dos' }[t]}">${TRAMOS_SON[t].map(([x, w]) => `<i style="left:${x}%;width:${w}%"></i>`).join('')}</div>`;
 
 /* ---------- Ilustraciones ---------- */
 const nino = (x, y, c, pose = 'pie', pelo = '#5b3a21') => {
@@ -90,14 +92,14 @@ const DIB = {
   gas: `<rect width="300" height="210" fill="#f0fdf4"/><rect y="170" width="300" height="40" fill="#d9f0df"/><rect x="24" y="36" width="84" height="84" fill="#bae6fd" stroke="#64748b" stroke-width="4"/><path d="M108 36l34 14v84l-34-14Z" fill="#e0f2fe" stroke="#64748b" stroke-width="4"/><g stroke="#15803d" stroke-width="4" fill="none"><path d="M196 74q-20-12-40 0t-46 0"><animate attributeName="stroke-dasharray" values="0 120;120 0" dur="2.5s" repeatCount="indefinite"/></path></g><g transform="translate(252 92)"><rect x="-16" y="-24" width="32" height="48" rx="5" fill="#fff" stroke="#64748b" stroke-width="3"/><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#cbd5e1"/><circle r="30" fill="none" stroke="#dc2626" stroke-width="6"/><path d="M-21 -21L21 21" stroke="#dc2626" stroke-width="6"/></g>${nino(178, 116, '#c2410c', 'pie')}`
 };
 /* ---------- Señales y qué hacer ---------- */
-const SENALES = [['continua', 'Sirena continua', 'Hay que salir', ['incendio', 'gas', 'objeto']], ['tres', 'Tres toques de 2 segundos', 'Hay que quedarse dentro', ['confinamiento']], ['terremoto', 'Sin sirena: tiembla', 'Agacharse, cubrirse y agarrarse', ['terremoto']]];
+const SENALES = [['continua', 'Sirena continua', 'Hay que salir', ['incendio', 'gas', 'objeto']], ['tres', 'Tres toques de 2 segundos', 'Hay que quedarse dentro', ['confinamiento']], ['terremoto', 'Toques cortos, de dos en dos', 'Agacharse, cubrirse y agarrarse', ['terremoto']]];
 let inc = 'incendio';
 function pintarQue() {
   callar(); $('#incs').innerHTML = Object.entries(INCIDENTES).map(([k, v]) => `<button data-i="${k}" class="${k === inc ? 'on' : ''}" aria-pressed="${k === inc}">${v.n}</button>`).join('');
   const I = INCIDENTES[inc];
-  $('#ficha').innerHTML = `<div class="card"><h2>${I.n}</h2><div class="senal"><div><b>${I.senal}</b>${I.senalTxt}</div><button class="btn pri oir" data-o="${I.sonido}" data-t="${I.sonido === 'terremoto' ? 'Oír el temblor' : 'Oír la señal'}">${I.sonido === 'terremoto' ? 'Oír el temblor' : 'Oír la señal'}</button>${onda(I.sonido)}</div>
-    <div class="ficha"><svg viewBox="0 0 300 210" role="img" aria-label="Dibujo: ${esc(I.corto)}">${DIB[inc]}</svg><div><ol style="margin-top:0">${I.pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="nunca"><b>Nunca:</b> ${I.nunca.charAt(0).toLowerCase() + I.nunca.slice(1)}</p></div></div></div>
-    <div class="card"><h2>Las tres señales del Plan</h2><p style="margin:0 0 10px;color:var(--mu)">Suenan por el altavoz de este dispositivo como ejemplo. Avisa antes de ponerlas en clase.</p>${SENALES.map(([t, n, q, l]) => `<div class="senal"><div><b>${n}: ${q.charAt(0).toLowerCase() + q.slice(1)}</b>${l.map(x => INCIDENTES[x].n).join(', ')}</div><button class="btn oir" data-o="${t}" data-t="Oír">Oír</button>${onda(t)}</div>`).join('')}</div>`;
+  $('#ficha').innerHTML = `<div class="card"><h2>${I.n}</h2><div class="senal"><div><b>${I.senal}</b>${I.senalTxt}</div><button class="btn pri oir" data-o="${I.sonido}" data-t="Oír la señal">Oír la señal</button>${onda(I.sonido)}</div>
+    <div class="ficha"><svg viewBox="0 0 300 210" role="img" aria-label="Dibujo: ${esc(I.corto)}">${DIB[inc]}</svg><div><ol class="pasos" style="--c:var(--pri)">${I.pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="nunca"><b>Nunca:</b> ${I.nunca.charAt(0).toLowerCase() + I.nunca.slice(1)}</p></div></div></div>
+    <div class="card"><h2>Las tres señales</h2><p style="margin:0 0 10px;color:var(--mu)">Suenan por el altavoz de este dispositivo como ejemplo. Avisa antes de ponerlas en clase.</p>${SENALES.map(([t, n, q, l]) => `<div class="senal"><div><b>${n}: ${q.charAt(0).toLowerCase() + q.slice(1)}</b>${l.map(x => INCIDENTES[x].n).join(', ')}${t === 'terremoto' ? ' (solo en simulacro; en uno real no hay sirena)' : ''}</div><button class="btn oir" data-o="${t}" data-t="Oír">Oír</button>${onda(t)}</div>`).join('')}</div>`;
   if (quieto()) $$('#ficha svg').forEach(s => s.pauseAnimations && s.pauseAnimations());
 }
 $('#incs').onclick = e => { const b = e.target.closest('button'); if (b) { inc = b.dataset.i; pintarQue(); } };

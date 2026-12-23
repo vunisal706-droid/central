@@ -2,34 +2,39 @@
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulacros y evacuación · CEIP Capitulaciones</title>
-<meta name="theme-color" content="#c2410c"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head><body>
-<header><img src="logo.png" alt="CEIP Capitulaciones" width="54" height="46"><div><h1>Simulacros y evacuación</h1><span>CEIP Capitulaciones · Santa Fe</span></div>
-  <a class="t112" href="tel:112" aria-label="Llamar al 112">112</a></header>
+<header><div class="barra"><img src="logo.png" alt="CEIP Capitulaciones" width="58" height="50"><h1>Simulacros y evacuación</h1>
 <nav id="nav" aria-label="Secciones">
-  <button data-s="rutas" class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2v14M15 6v14"/></svg>Rutas</button>
-  <button data-s="que"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 21h4"/></svg>Señales</button>
-  <button data-s="equipo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Equipo directivo</button>
+  <button data-s="rutas" class="on"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>Rutas</button>
+  <button data-s="que"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Señales</button>
+  <button data-s="equipo"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6l7-3Z"/><path d="M9 12l2.2 2.2L15 10"/></svg>Equipo directivo</button>
 </nav>
+<a class="t112" href="tel:112" aria-label="Llamar al 112"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5l-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/></svg>112</a></div></header>
 <main>
-<p class="aviso" id="porValidar"><b>Rutas pendientes de validar por Dirección.</b> No sustituyen al Plan de Autoprotección. En una emergencia real mandan la sirena, el responsable de planta y el 112.</p>
+<p class="aviso" id="porValidar"><b>Rutas pendientes de validar por Dirección.</b> En una emergencia real mandan la sirena, el responsable de planta y el 112.</p>
 
-<section id="s-rutas">
-  <div class="card filtros">
-    <div><label for="miAula">Mi aula</label><select id="miAula"></select></div>
-    <div><label for="foco">¿Dónde está el incidente?</label><select id="foco"></select></div>
-    <p class="ayuda">También puedes tocar el sitio en el plano.</p>
+<section id="s-rutas" class="mapa">
+  <div class="lado">
+    <div class="filtros">
+      <div><label for="miAula">Mi aula</label><select id="miAula"></select></div>
+      <div class="inci"><label for="foco">¿Dónde está el incidente?</label><select id="foco"></select></div>
+    </div>
+    <div class="alerta" id="alFoco" role="status" hidden></div>
+    <svg id="edif" viewBox="70 68 568 264" aria-hidden="true"></svg>
+    <div class="seg" id="plantas" role="group" aria-label="Planta"></div>
   </div>
-  <div class="alerta" id="alFoco" hidden></div>
-  <div class="seg" id="plantas" role="group" aria-label="Planta"></div>
-  <div class="plano card"><svg id="svg" role="img" aria-label="Plano con la ruta de evacuación"></svg>
-    <div class="ley"><span><i style="background:#ea580c"></i>Escalera de emergencia</span><span><i style="background:#2563eb"></i>Escalera central y porche 1</span><span><i style="background:#15803d"></i>Patio de Infantil</span></div>
-    <div class="fila"><button class="btn pri" id="btnVer">Ver el recorrido</button><button class="btn" id="btnHoja">Imprimir hojas de aula</button><button class="btn" id="btnEnviar" hidden>Enviar esta ruta</button></div>
+  <div class="centro">
+    <div class="plano"><svg id="svg" role="img" aria-label="Plano con la ruta de evacuación"></svg>
+      <div class="ley"><span><i style="background:#e8590c"></i>Escalera de emergencia</span><span><i style="background:#2563eb"></i>Escalera central y porche 1</span><span><i style="background:#0b8457"></i>Patio de Infantil</span></div>
+      <div class="fila"><button class="btn pri" id="btnVer"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z" fill="currentColor"/></svg><span></span></button><button class="btn" id="btnEnviar" hidden>Enviar esta ruta</button><button class="btn" id="btnHoja">Imprimir hojas de aula</button></div>
+      <p class="ayuda">Toca un aula o una escalera del plano para marcar ahí el incidente.</p>
+    </div>
+    <div class="abajo"><div id="pasosAula" aria-live="polite"></div>
+    <div id="filas" hidden><h2>Filas en la pista de baloncesto</h2><p>De derecha a izquierda, de TEA a 6.º. A la izquierda queda la pista de fútbol.</p><div id="filasDib"></div></div></div>
   </div>
-  <div class="card" id="pasosAula" aria-live="polite"></div>
 </section>
 
 <section id="s-que" hidden><div class="seg inc" id="incs" role="group" aria-label="Tipo de incidente"></div><div id="ficha"></div></section>

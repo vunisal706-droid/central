@@ -5,7 +5,7 @@ const DEMO = qs.has('demo'); let ST = {}, almacen = null, auth = null, vista = '
 const ahora = () => Date.now() + desfase, E$ = () => $('#s-equipo');
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const fecha = f => f ? f.split('-').reverse().join('/') : 'Sin fecha';
-const GRUPOS = AULAS.filter(a => a.tipo === 'g');
+const GRUPOS = FILAS.map(aula); /* en el orden de las filas de la pista */
 const esConf = s => s.tipo === 'confinamiento';
 const carga = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
 
@@ -83,7 +83,7 @@ function vVivo() {
     <div class="card mini"><svg id="mini" viewBox="${VISTA[tab === 'pista' ? 'b' : tab]}" role="img" aria-label="Estado de las aulas"></svg></div>
     <div class="card">${tab === 'pista' ? GRUPOS.map(a => { const r = rec[a.id], n = (s.grupos || {})[a.id]; return `<div class="au"><div>${a.nom}<small>${n != null ? 'Tienen que ser ' + n : 'Sin número de presentes'}${r ? ' · ' + mmss(r.t - s.inicio) : ''}</small></div>${r ? `<span class="est ${r.falta ? 'mal' : 'ok'}">${r.falta ? (r.falta > 1 ? 'Faltan ' : 'Falta ') + r.falta : 'Están todos'}</span>` : ''}<button class="btn ${r && !r.falta ? '' : 'ok'}" data-rec="${a.id}">${r && !r.falta ? 'Deshacer' : 'Están todos'}</button><button class="btn mal" data-falta="${a.id}">Falta alguien</button></div>`; }).join('')
       : revisables(tab).map(a => `<div class="au"><div>${a.nom}<small>${rev[a.id] ? (cf ? 'Cerrada' : 'Revisada') + ' a los ' + mmss(rev[a.id] - s.inicio) : cf ? 'Sin comprobar' : 'Sin revisar'}</small></div><button class="btn ${rev[a.id] ? '' : 'pri'}" data-rev="${a.id}">${rev[a.id] ? 'Deshacer' : cf ? 'Aula cerrada' : 'Revisada y vacía'}</button></div>`).join('')}</div>`;
-  $('#mini').innerHTML = svgPlanta(tab === 'pista' ? 'b' : tab, { foco: s.foco || '', estado: colorDe(s) }); if (tab === 'pista') $('#mini').closest('.card').hidden = true;
+  { const p = tab === 'pista' ? 'b' : tab, o = { foco: s.foco || '', estado: colorDe(s) }; $('#mini').innerHTML = svgPlanta(p, o) + rotulos(p, o); } if (tab === 'pista') $('#mini').closest('.card').hidden = true;
   cablear(); const rel = () => { const r = $('#reloj'); if (r) r.textContent = mmss(ahora() - s.inicio); }; rel(); tick = setInterval(rel, 500);
   E$().querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; vVivoLimpio(); });
   E$().querySelectorAll('[data-rev]').forEach(b => b.onclick = () => pon('rev/' + b.dataset.rev, rev[b.dataset.rev] ? null : ahora()));

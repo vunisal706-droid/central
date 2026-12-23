@@ -1,49 +1,108 @@
 /* Dibujo de los planos y animación de los puntitos */
 const NSV = 'http://www.w3.org/2000/svg';
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function txt(lineas, x, y, tam, col, peso = 700) { return lineas.map((l, i) => `<text x="${x}" y="${y + i * tam * 1.12}" font-size="${tam}" font-weight="${peso}" fill="${col}" text-anchor="middle">${l}</text>`).join(''); }
-/* o: {foco, solo, estado(a)->{f,s,c}, toca} */
-const llama = (x, y) => `<g transform="translate(${x - 17} ${y - 20})"><path d="M17 0L35 34H-1Z" fill="#dc2626" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 12V23M17 27.5V29" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></g>`;
+/* Nombre centrado en su hueco (en vertical y en horizontal), con un halo del color del fondo para que se lea sobre las rutas */
+const FN = "'Barlow Semi Condensed','Barlow',sans-serif";
+const rotulo = (lin, x, y, tam, col, halo) => { const n = lin.length, h = tam * 1.02; return `<g font-family="${FN}" font-weight="700" font-size="${tam.toFixed(1)}" fill="${col}" text-anchor="middle" ${halo ? `stroke="${halo}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"` : ''}>${lin.map((l, i) => `<text x="${x}" y="${(y + (i - (n - 1) / 2) * h + tam * .35).toFixed(1)}">${l}</text>`).join('')}</g>`; };
+/* o: {foco, solo, estado(a)->{f,s,c}, toca, fila} */
+const llama = (x, y) => `<g transform="translate(${x - 15} ${y - 17})"><path d="M15 0L31 30H-1Z" fill="#dc2626" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 11V20M15 24.5V25.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`;
+const TINTA = '#18235a';
+const mudoEn = (a, o) => a.tipo === 'z' || a.id === 'alm' || a.id === 'coc' || (a.id === 'com' && o.foco !== 'com' && o.solo !== 'com');
+function rellenoDe(a, o) { const v = ruta(a, o.foco || '').v, e = o.estado ? o.estado(a) : null; return o.foco === a.id ? '#fecaca' : e ? e.f : o.solo && o.solo !== a.id ? '#ffffff' : mudoEn(a, o) ? CLARO.n : v === 'x' ? '#fee2e2' : CLARO[v]; }
 function svgPlanta(pl, o = {}) {
-  let g = ''; const tc = id => o.toca ? ` role="button" tabindex="0" aria-label="Marcar el incidente en ${nomFoco(id)}" style="cursor:pointer"` : '';
+  let g = ''; const tc = id => o.toca ? ` class="toca" role="button" tabindex="0" aria-label="Marcar el incidente en ${nomFoco(id)}"` : '';
   if (pl === 'ext') {
     const lin = 'fill="none" stroke="#fff" stroke-width="2"';
-    g += `<rect x="0" y="52" width="600" height="552" fill="#f0fdf4"/><rect x="4" y="300" width="410" height="112" rx="4" fill="#bbf7d0"/><rect x="4" y="571" width="520" height="30" rx="4" fill="#bbf7d0"/>
-      <rect x="24" y="100" width="372" height="200" fill="#2f6fd0" stroke="#fff" stroke-width="2"/><g fill="#8ec1f5" stroke="#fff" stroke-width="2"><path d="M24 138A62 62 0 0 1 24 262M396 138A62 62 0 0 0 396 262"/><circle cx="210" cy="200" r="28"/></g><path d="M210 100V300" ${lin}/>
-      <rect x="421" y="100" width="146" height="256" fill="#2f6fd0" stroke="#fff" stroke-width="2"/><g fill="#8ec1f5" stroke="#fff" stroke-width="2"><path d="M432 100A62 62 0 0 0 556 100M432 356A62 62 0 0 1 556 356"/><circle cx="494" cy="228" r="20"/></g><path d="M421 228H567" ${lin}/>
-      <rect x="108" y="346" width="252" height="60" fill="#e2e8f0" stroke="#94a3b8"/><rect x="95" y="405" width="390" height="166" fill="#fed7aa" stroke="#c2855a" stroke-width="2"/><path d="M95 405L190 488L95 571M445 405L355 488L445 571M190 488H355M445 405V571" fill="none" stroke="#c2855a"/>
-      <rect x="66" y="432" width="29" height="46" fill="#e2e8f0" stroke="#94a3b8"/>`;
-    g += txt(['Colegio'], 272, 535, 18, '#7c2d12') + txt(['Porche 1'], 170, 382, 15, '#334155') + txt(['Pista de fútbol'], 210, 90, 15, '#334155') + txt(['Calle'], 584, 470, 13, '#475569');
-    g += `<rect x="408" y="56" width="176" height="26" rx="13" fill="#15803d"/>` + txt(['Punto de encuentro'], 496, 74, 15, '#fff', 800);
+    g += `<rect x="0" y="52" width="600" height="552" fill="#e6f4ea"/><rect x="574" y="52" width="26" height="552" fill="#dfe4ee"/><path d="M587 60V600" stroke="#fff" stroke-width="2.5" stroke-dasharray="12 10"/>
+      <g fill="#b9e2c6">${[[30, 326], [58, 344], [28, 372], [388, 384], [46, 520], [30, 552], [534, 470], [548, 520], [532, 566]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 11 : 14}"/>`).join('')}</g>
+      <rect x="24" y="100" width="372" height="200" rx="5" fill="#2f6fd0" stroke="#fff" stroke-width="3"/><g fill="#8ec1f5" stroke="#fff" stroke-width="2"><path d="M24 138A62 62 0 0 1 24 262M396 138A62 62 0 0 0 396 262"/><circle cx="210" cy="200" r="28"/></g><path d="M210 100V300" ${lin}/>
+      <rect x="421" y="100" width="146" height="256" rx="5" fill="#2f6fd0" stroke="#fff" stroke-width="3"/><g fill="#8ec1f5" stroke="#fff" stroke-width="2"><path d="M432 100A62 62 0 0 0 556 100M432 356A62 62 0 0 1 556 356"/><circle cx="494" cy="228" r="20"/></g><path d="M421 228H567" ${lin}/>
+      <rect x="108" y="350" width="252" height="62" rx="5" fill="#f4f6fb" stroke="#c3cbdd" stroke-width="1.5"/>
+      <rect x="99" y="411" width="390" height="166" rx="8" fill="${TINTA}" opacity=".13"/><rect x="95" y="405" width="390" height="166" rx="8" fill="#fff" stroke="#aab4cd" stroke-width="2"/><rect x="104" y="414" width="372" height="148" rx="4" fill="#eef1f8"/>
+      <rect x="66" y="432" width="29" height="46" rx="3" fill="${CLARO.e}" stroke="#aab4cd" stroke-width="1.5"/>`;
+    g += FILAS.map(id => `<rect x="${(filaX(id) - 6.6).toFixed(1)}" y="104" width="13.2" height="248" rx="6" fill="#fff" opacity="${o.fila && o.fila !== id ? .28 : .86}"/>`).join('');
     return g;
   }
-  g += `<rect x="63" y="10" width="513" height="276" fill="#fff" stroke="#475569" stroke-width="2"/>`;
-  if (pl !== 'b') { const no = o.foco === 'escE'; g += `<g data-aula="escE"${tc('escE')}><rect x="26" y="60" width="37" height="112" fill="${no ? '#fee2e2' : '#ffedd5'}" stroke="#475569"/>` + [74, 88, 102, 116, 130].map(y => `<path d="M26 ${y}H63" stroke="#94a3b8"/>`).join('') + txt(['Emerg.'], 41, 50, 12, '#9a3412') + (no ? `<path d="M30 66L59 166M59 66L30 166" stroke="#dc2626" stroke-width="4"/>` : '') + '</g>'; }
-  else g += `<rect x="95" y="-28" width="235" height="38" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 4"/>` + txt(['Porche 1'], 212, -4, 15, '#334155') + txt(['Patio de Infantil'], 300, 312, 15, '#166534');
-  const noC = o.foco === 'escC';
-  g += `<g data-aula="escC"${tc('escC')}><rect x="${pl === 'b' ? 286 : 318}" y="10" width="${pl === 'b' ? 59 : 67}" height="66" fill="${noC ? '#fee2e2' : '#e0e7ff'}" stroke="#475569"/>` + txt(['Escalera'], pl === 'b' ? 315.5 : 351.5, 28, 13, '#3730a3') + (noC ? `<path d="M${pl === 'b' ? 292 : 324} 34l47 38m0 -38l-47 38" stroke="#dc2626" stroke-width="4"/>` : '') + '</g>';
+  g += `<rect x="66" y="15" width="513" height="276" rx="9" fill="${TINTA}" opacity=".12"/><rect x="63" y="10" width="513" height="276" rx="8" fill="#d5dcea"/><rect x="66" y="131" width="507" height="34" fill="#f3f5fa"/><rect x="${pl === 'b' ? 346 : 319}" y="78" width="${pl === 'b' ? 28 : 65}" height="60" fill="#f3f5fa"/>`;
+  if (pl === 'b') g += `<rect x="288" y="78" width="60" height="60" fill="#f3f5fa"/><rect x="346" y="12" width="28" height="272" fill="#f3f5fa"/><rect x="95" y="-28" width="235" height="36" rx="5" fill="#f4f6fb" stroke="#c3cbdd" stroke-width="1.5"/>`;
+  else { const no = o.foco === 'escE'; g += `<g data-aula="escE"${tc('escE')}><rect x="26" y="60" width="36" height="112" rx="5" fill="${no ? '#fecaca' : CLARO.e}" stroke="#c3cbdd" stroke-width="1.5"/>${[74, 88, 102, 116, 130, 144, 158].map(y => `<path d="M31 ${y}H57" stroke="#fff" stroke-width="3"/>`).join('')}${no ? '<path d="M31 80L57 152M57 80L31 152" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>' : ''}</g>`; }
+  const noC = o.foco === 'escC', ex = pl === 'b' ? 287.5 : 319.5, ew = pl === 'b' ? 56 : 64;
+  g += `<g data-aula="escC"${tc('escC')}><rect x="${ex}" y="12" width="${ew}" height="64" rx="5" fill="${noC ? '#fecaca' : CLARO.c}"/>${[22, 32, 42, 52, 62].map(y => `<path d="M${ex + 6} ${y}h${ew - 12}" stroke="#fff" stroke-width="3"/>`).join('')}${noC ? `<path d="M${ex + 8} 22l${ew - 16} 44m0 -44l-${ew - 16} 44" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>` : ''}</g>`;
   AULAS.filter(a => a.pl === pl).forEach(a => {
-    const v = ruta(a, o.foco || '').v, fo = o.foco === a.id, e = o.estado ? o.estado(a) : null, ap = o.solo && o.solo !== a.id;
-    const mudo = a.tipo === 'z' || a.id === 'alm' || a.id === 'coc' || (a.id === 'com' && !fo && o.solo !== 'com');
-    const fill = fo ? '#fecaca' : e ? e.f : ap ? '#f8fafc' : mudo ? CLARO.n : v === 'x' ? '#fee2e2' : CLARO[v], anc = a.x2 - a.x1, largo = Math.max(...a.lin.map(z => z.length)), tam = Math.min(a.tipo === 'g' ? 22 : 17, anc / largo * 1.62);
-    const y = a.f === 'n' ? 32 : 'tea p2 i4 i3'.split(' ').includes(a.id) ? 202 : a.lin.length > 1 ? 261 : 276;
-    g += `<g data-aula="${a.id}"${tc(a.id)}><rect x="${a.x1}" y="${a.y1}" width="${a.x2 - a.x1}" height="${a.y2 - a.y1}" fill="${fill}" stroke="${o.solo === a.id ? COL[v] : '#475569'}" stroke-width="${o.solo === a.id ? 4 : 1.2}"/>${txt(a.lin, (a.x1 + a.x2) / 2, y, tam, fo ? '#991b1b' : ap ? '#94a3b8' : mudo ? '#475569' : '#0f172a', 800)}${fo ? llama(a.cx, a.f === 'n' ? 84 : 208) : ''}${e && e.s && !fo ? txt([e.s], (a.x1 + a.x2) / 2, a.f === 'n' ? 100 : 218, 26, e.c, 800) : ''}</g>`;
+    const v = ruta(a, o.foco || '').v, solo = o.solo === a.id, puerta = PUERTA[a.id] && !mudoEn(a, o);
+    g += `<g data-aula="${a.id}"${tc(a.id)}><rect x="${a.x1 + 1.5}" y="${a.y1 + 1.5}" width="${a.x2 - a.x1 - 3}" height="${a.y2 - a.y1 - 3}" rx="5" fill="${rellenoDe(a, o)}" ${solo ? `stroke="${COL[v]}" stroke-width="4"` : ''}/>${puerta ? `<rect x="${a.dx - 8}" y="${a.f === 'n' ? 126 : 165}" width="16" height="4.5" rx="2" fill="${solo || !o.solo ? COL[v] || '#dc2626' : '#aab4cd'}"/>` : ''}</g>`;
   });
   return g;
 }
-const lineaRuta = (q, c, w = 3) => `<polyline points="${q.map(p => p.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="7 6" stroke-linejoin="round" opacity=".75"/>`;
+/* Los nombres se pintan los últimos, por encima de rutas y puntitos */
+function rotulos(pl, o = {}) {
+  if (pl === 'ext') return FILAS.map(id => `<text transform="translate(${(filaX(id) + 4.4).toFixed(1)} 346) rotate(-90)" font-family="${FN}" font-size="13.5" font-weight="700" fill="${o.fila === id ? '#9a3412' : TINTA}" opacity="${o.fila && o.fila !== id ? .75 : 1}">${corto(id)}</text>`).join('')
+    + rotulo(['Colegio'], 290, 488, 24, TINTA, '#eef1f8') + rotulo(['Porche 1'], 170, 378, 17, '#475277', '#f4f6fb') + rotulo(['Pista de fútbol'], 210, 268, 20, '#fff', '#2f6fd0') + `<rect x="404" y="58" width="180" height="28" rx="14" fill="#0b8457"/>` + rotulo(['Punto de encuentro'], 494, 72, 17.5, '#fff');
+  let g = rotulo(['Escalera'], pl === 'b' ? 315.5 : 351.5, 44, pl === 'b' ? 14.5 : 16, '#1e3a8a', o.foco === 'escC' ? '#fecaca' : CLARO.c);
+  if (pl === 'b') g += rotulo(['Porche 1'], 212, -10, 16, '#475277', '#f4f6fb') + rotulo(['Patio de Infantil'], 319, 306, 16, '#0b6b47', '#fff');
+  else g += rotulo(['Emerg.'], 44, 48, 13.5, '#9a3412', '#fff');
+  return g + AULAS.filter(a => a.pl === pl).map(a => {
+    const fo = o.foco === a.id, e = o.estado ? o.estado(a) : null, ap = o.solo && o.solo !== a.id && !fo, mudo = mudoEn(a, o), x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
+    const largo = Math.max(...a.lin.map(z => z.length)), tam = Math.min(a.tipo === 'g' ? 27 : 19, (a.x2 - a.x1 - 6) / largo * 2.2);
+    return rotulo(a.lin, x, y, tam, fo ? '#991b1b' : ap ? '#66718f' : mudo ? '#56617f' : TINTA, rellenoDe(a, o)) + (fo ? llama(x, a.f === 'n' ? 106 : 263) : '') + (e && e.s && !fo ? rotulo([e.s], x, a.f === 'n' ? 106 : 262, 25, e.c) : '');
+  }).join('');
+}
 
+/* El edificio en volumen: sirve para elegir planta y enseña cómo baja la ruta */
+const ISO = { b: 0, p1: 1, p2: 2, ext: 0 }, ALTO = 66;
+const iso = (x, y, z = 0) => [x * .5 - y * .3 + 176, x * .1 + y * .235 + 196 - z * ALTO];
+const enPlano = ([x, y]) => [(x - 95) / .76 + 63, (y - 405) * 1.2 + 10];
+const poli = (l, z) => l.map(([x, y]) => iso(x, y, z).map(n => n.toFixed(1)).join()).join(' ');
+const caja = (x1, y1, x2, y2) => [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+function svgEdificio(sel, mi, foco) {
+  const a = mi && aula(mi), R = a && ruta(a, foco), q4 = (x1, y1, x2, y2) => caja(...enPlano([x1, y1]), ...enPlano([x2, y2]));
+  let g = `<g data-p="ext" class="losa${sel === 'ext' ? ' on' : ''}"><polygon points="${poli(q4(6, 92, 574, 600), 0)}" fill="#d9eee0" stroke="${sel === 'ext' ? TINTA : '#fff'}" stroke-width="${sel === 'ext' ? 2.5 : 2}" stroke-linejoin="round"/><polygon points="${poli(q4(24, 100, 396, 300), 0)}" fill="#7fa9e4"/><polygon points="${poli(q4(421, 100, 567, 356), 0)}" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/></g>`;
+  const linea = (l, z) => `<polyline points="${poli(l, z)}" class="flujo" fill="none" stroke="${COL[R.v]}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ext = R && R.tramos.find(t => t.pl === 'ext'), aExt = ext ? ext.q.map(enPlano) : []; if (ext) g += linea(aExt, 0);
+  ['b', 'p1', 'p2'].forEach((p, z) => {
+    const on = p === sel, l = caja(63, 10, 576, 286), t = R && R.tramos.find(t => t.pl === p);
+    g += `<g data-p="${p}" class="losa${on ? ' on' : ''}" opacity="${on || (sel === 'ext' && !z) || t ? 1 : .8}">`;
+    if (z) g += `<path d="M${iso(63, 286, z).join()}V${iso(63, 286, z - 1)[1] - 8}M${iso(576, 286, z).join()}V${iso(576, 286, z - 1)[1] - 8}M${iso(576, 10, z).join()}V${iso(576, 10, z - 1)[1] - 8}" stroke="#aab4cd" stroke-width="1.5"/>`;
+    g += `<polygon points="${poli([[63, 286], [576, 286]], z)} ${iso(576, 286, z).map((n, i) => n + i * 7).join()} ${iso(63, 286, z).map((n, i) => n + i * 7).join()}" fill="${on ? TINTA : '#97a3c0'}"/><polygon points="${poli([[576, 286], [576, 10]], z)} ${iso(576, 10, z).map((n, i) => n + i * 7).join()} ${iso(576, 286, z).map((n, i) => n + i * 7).join()}" fill="${on ? '#2c3a82' : '#b3bdd4'}"/>`;
+    g += `<polygon points="${poli(l, z)}" fill="#f3f5fa" stroke="${on ? TINTA : '#aab4cd'}" stroke-width="${on ? 2.5 : 1.2}" stroke-linejoin="round"/>`;
+    AULAS.filter(x => x.pl === p).forEach(x => { g += `<polygon points="${poli(caja(x.x1 + 4, x.y1 + 4, x.x2 - 4, x.y2 - 4), z)}" fill="${x.id === foco ? '#ef4444' : x.id === mi ? COL[R.v] || '#dc2626' : on ? (CLARO[ruta(x, foco).v] && !mudoEn(x, { foco }) ? CLARO[ruta(x, foco).v] : '#fff') : '#fff'}"/>`; });
+    if (t) g += linea(t.q, z);
+    g += '</g>';
+  });
+  if (R && a.pl !== 'b') { const e = R.v === 'e', c = e ? [44, 84] : [352, 50]; for (let z = ISO[a.pl]; z > 0; z--) { const A = iso(...c, z), B = z === 1 && !e ? iso(330, 50, 0) : z === 1 ? iso(...(aExt[0] || c), 0) : iso(...c, z - 1); g += `<path d="M${A.join()}L${B.join()}" class="flujo" fill="none" stroke="${COL[R.v]}" stroke-width="4.5" stroke-linecap="round"/>`; } }
+  if (R && aExt.length) { const f = iso(...aExt.at(-1), 0); g += `<circle cx="${f[0]}" cy="${f[1]}" r="8" fill="#0b8457" stroke="#fff" stroke-width="3"/>`; }
+  return g;
+}
+/* Sitio de cada fila en el plano del patio y dibujo grande de la pista */
+const filaX = id => 421 + 146 * (FILAS.length - .5 - FILAS.indexOf(id)) / FILAS.length;
+const filaY = i => 122 + (i % 10) * 18;
+const APOYO = 372;
+function svgFilas(mi) {
+  const W = 40, w = W * FILAS.length, L = 'fill="none" stroke="#fff" stroke-width="3"';
+  let g = `<rect x="5" y="5" width="${w}" height="300" rx="8" fill="#2f6fd0"/><g fill="#8ec1f5" stroke="#fff" stroke-width="3"><path d="M95 5A110 82 0 0 0 315 5M95 305A110 82 0 0 1 315 305"/><circle cx="205" cy="155" r="34"/></g><path d="M5 155H${w + 5}" ${L}/>`;
+  FILAS.forEach((id, i) => {
+    const x = 5 + w - W * (i + .5), yo = mi === id, ap = FILAS.includes(mi) && !yo, l = corto(id).split(' ');
+    g += `<rect x="${x - 17}" y="12" width="34" height="286" rx="17" fill="#fff" opacity="${yo ? 1 : ap ? .4 : .88}" ${yo ? 'stroke="#e8590c" stroke-width="4"' : ''}/>`;
+    for (let k = 0; k < 9; k++) g += `<circle cx="${x}" cy="${68 + k * 25}" r="8" fill="${yo ? '#e8590c' : TINTA}" opacity="${ap ? .35 : 1}"/>`;
+    g += l.length > 1 ? rotulo([l[0]], x, 29, 20, yo ? '#9a3412' : TINTA) + rotulo([l[1]], x, 45, 13, yo ? '#9a3412' : TINTA) : rotulo(l, x, 36, l[0].length > 2 ? 17 : 21, yo ? '#9a3412' : TINTA);
+  });
+  return `<svg class="pistaf" viewBox="0 0 410 310" role="img" aria-label="Filas en la pista, de derecha a izquierda: ${FILAS.map(corto).join(', ')}">${g}</svg>`;
+}
+const lineaRuta = (q, c, w = 3) => `<polyline points="${q.map(p => p.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" class="flujo" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* Dónde se para cada puntito: en la fila de su clase; quien no es un grupo, al pie de la pista */
+const sitio = (g, i, k) => { const s = g.sitios ? g.sitios[i] : [g.fila, i]; return s && FILAS.includes(s[0]) ? { fx: filaX(s[0]), fy: filaY(s[1]) } : { fx: 430 + ((i + k * 4) % 10) * 14, fy: APOYO }; };
 class Plano {
-  constructor(svg) { this.svg = svg; this.svg.innerHTML = '<g class="pl"></g><g class="ru"></g><g class="pu"></g>'; [this.gp, this.gr, this.gd] = svg.children; this.raf = 0; }
+  constructor(svg) { this.svg = svg; this.svg.innerHTML = '<g class="pl"></g><g class="ru"></g><g class="pu"></g><g class="ro" pointer-events="none"></g>'; [this.gp, this.gr, this.gd, this.gl] = svg.children; this.raf = 0; }
   escena(pl, grupos, o = {}) {
-    this.parar(); this.svg.setAttribute('viewBox', VISTA[pl]); this.gp.innerHTML = svgPlanta(pl, o); this.pl = pl;
-    this.gr.innerHTML = grupos.map(g => lineaRuta(g.q, COL[g.v], grupos.length === 1 ? 5 : 3)).join(''); this.gd.innerHTML = ''; this.nodos = [];
+    this.parar(); this.svg.setAttribute('viewBox', VISTA[pl]); this.gp.innerHTML = svgPlanta(pl, o); this.gl.innerHTML = rotulos(pl, o); this.pl = pl;
+    this.gr.innerHTML = grupos.map(g => lineaRuta(g.q, COL[g.v], grupos.length === 1 ? 6 : 3)).join(''); this.gd.innerHTML = ''; this.nodos = [];
     grupos.forEach((g, k) => {
       const seg = []; let T = 0; for (let i = 1; i < g.q.length; i++) { const d = Math.hypot(g.q[i][0] - g.q[i - 1][0], g.q[i][1] - g.q[i - 1][1]); seg.push([T, d]); T += d; }
       for (let i = 0; i < g.n; i++) {
         const c = document.createElementNS(NSV, 'circle'); c.setAttribute('r', pl === 'ext' ? 6 : 5); c.setAttribute('fill', COL[g.v]); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', 1.5); this.gd.appendChild(c);
-        const col = g.casa === false ? 0 : (i % 4 - 1.5) * 12, fil = g.casa === false ? 0 : Math.floor(i / 4) * 12;
-        this.nodos.push({ c, g, seg, T, hx: g.q[0][0] + col, hy: g.q[0][1] + fil, casa: g.casa !== false, d: i * (pl === 'ext' ? 17 : 14) + (g.esp || 0), fx: 440 + ((i + k * 3) % 9) * 14, fy: (g.fila || 0) * 20 + 150 + Math.floor(i / 9) * 14 });
+        const col = g.casa === false ? 0 : (i % 4 - 1.5) * 12, fil = g.casa === false ? 0 : Math.floor(i / 4) * 11;
+        this.nodos.push({ c, g, seg, T, hx: g.q[0][0] + col, hy: g.q[0][1] + fil, casa: g.casa !== false, d: i * (pl === 'ext' ? 17 : 14) + (g.esp || 0), ...sitio(g, i, k) });
       }
     });
     this.pos(0);
@@ -74,11 +133,11 @@ const CON_GENTE = a => a.tipo === 'g' || a.tipo === 'a' || ['sec', 'dir', 'prof'
 function gruposPlanta(pl, foco) {
   const R = AULAS.filter(CON_GENTE).map(a => ruta(a, foco)).filter(r => r.l.length);
   if (pl === 'ext') {
-    const u = {}; R.forEach(r => { const t = r.tramos[r.tramos.length - 1], k = r.v === 'd' ? t.q[0].join() : r.v; (u[k] ??= { v: r.v, q: t.q, n: 0, casa: false }).n += r.a.tipo === 'g' ? 5 : 1; });
-    return Object.values(u).map((g, i) => ({ ...g, n: Math.min(g.n, 18), esp: i * 22, fila: [0, 4, 7, 2, 5, 8][i] }));
+    const u = {}; R.forEach(r => { const t = r.tramos[r.tramos.length - 1], k = r.v === 'd' ? t.q[0].join() : r.v; const g = u[k] ??= { v: r.v, q: t.q, casa: false, sitios: [] }; if (r.a.tipo === 'g') for (let i = 0; i < 9; i++) g.sitios.push([r.a.id, i]); else g.sitios.push(['', 0]); });
+    return Object.values(u).map((g, i) => ({ ...g, n: g.sitios.length, esp: i * 22 }));
   }
   const L = R.filter(r => r.a.pl === pl).map(r => ({ v: r.v, q: r.tramos[0].q, n: r.a.tipo === 'g' ? 8 : 4 }));
   if (pl !== 'p2') { const b = R.find(r => r.a.pl !== 'b' && r.a.pl !== pl && r.tramos.some(t => t.pl === pl && r.tramos[0] !== t)); if (b) L.push({ v: b.v, q: b.tramos.find(t => t.pl === pl).q, n: 14, casa: false, esp: 420 }); }
   return L;
 }
-const tramos = (a, foco) => ruta(a, foco).tramos.map((t, i) => ({ pl: t.pl, g: [{ v: ruta(a, foco).v, q: t.q, n: 10, casa: i === 0, fila: 3 }] }));
+const tramos = (a, foco) => ruta(a, foco).tramos.map((t, i) => ({ pl: t.pl, g: [{ v: ruta(a, foco).v, q: t.q, n: 10, casa: i === 0, fila: a.id }] }));

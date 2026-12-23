@@ -1,8 +1,8 @@
 /* Planos, aulas, rutas e incidentes. Fuente: Plan de Autoprotección 2026/27 y correcciones de Dirección (23/12/2026). */
 const VALIDADO = false; /* poner true cuando Dirección confirme las rutas: quita el aviso y el «Borrador» de las hojas */
 const N = [10, 130], S = [166, 286], CY = 148;
-const COL = { e: '#ea580c', c: '#2563eb', d: '#15803d' };
-const CLARO = { e: '#ffedd5', c: '#dbeafe', d: '#dcfce7', n: '#f1f5f9' };
+const COL = { e: '#e8590c', c: '#2563eb', d: '#0b8457' };
+const CLARO = { e: '#ffe3d1', c: '#d8e6ff', d: '#cdf1df', n: '#ffffff' };
 const VIA = { e: 'Escalera de emergencia', c: 'Escalera central o porche 1', d: 'Patio de Infantil' };
 /* id, planta, x1, x2, fila, vía (e emergencia · c central/porche 1 · d directa), nombre, líneas del plano, tipo (g grupo · a apoyo · s sala) */
 const AULAS = [
@@ -10,12 +10,12 @@ const AULAS = [
   ['i4', 'b', 375, 487, S, 'd', 'Infantil 4 años', ['4 años'], 'g'], ['i3', 'b', 487, 576, S, 'd', 'Infantil 3 años', ['3 años'], 'g'],
   ['p1', 'b', 375, 487, N, 'c', '1.º de Primaria', ['1.º'], 'g'], ['i5', 'b', 487, 576, N, 'c', 'Infantil 5 años', ['5 años'], 'g'],
   ['coc', 'b', 63, 125, N, 'c', 'Cocina', ['Cocina'], 's'], ['com', 'b', 125, 286, N, 'c', 'Comedor', ['Comedor'], 's'],
-  ['asb', 'b', 230, 286, S, 'c', 'Aseos de la planta baja', ['Aseos'], 'z'], ['cal', 'b', 286, 345, S, 'c', 'Sala de calderas', ['Cal-', 'deras'], 'z'],
+  ['asb', 'b', 230, 286, S, 'c', 'Aseos de la planta baja', ['Aseos'], 'z'], ['cal', 'b', 286, 345, S, 'c', 'Sala de calderas', ['Calderas'], 'z'],
   ['as1', 'p1', 318, 385, S, 'c', 'Aseos de la primera planta', ['Aseos'], 'z'], ['as2', 'p2', 318, 385, S, 'c', 'Aseos de la segunda planta', ['Aseos'], 'z'],
   ['rel', 'p1', 63, 190, N, 'e', 'Religión', ['Religión'], 'a'], ['p4', 'p1', 63, 190, S, 'e', '4.º de Primaria', ['4.º'], 'g'],
   ['pt', 'p1', 190, 255, N, 'c', 'Aula de PT', ['PT'], 'a'], ['fut', 'p1', 255, 318, N, 'c', 'Aula del Futuro', ['Aula', 'Futuro'], 'a'],
-  ['p3', 'p1', 190, 318, S, 'c', '3.º de Primaria', ['3.º'], 'g'], ['sec', 'p1', 385, 450, N, 'c', 'Secretaría', ['Secre-', 'taría'], 's'],
-  ['dir', 'p1', 385, 450, S, 'c', 'Dirección', ['Direc-', 'ción'], 's'], ['prof', 'p1', 450, 576, S, 'c', 'Sala de profesorado', ['Sala de', 'profesorado'], 's'],
+  ['p3', 'p1', 190, 318, S, 'c', '3.º de Primaria', ['3.º'], 'g'], ['sec', 'p1', 385, 450, N, 'c', 'Secretaría', ['Secretaría'], 's'],
+  ['dir', 'p1', 385, 450, S, 'c', 'Dirección', ['Dirección'], 's'], ['prof', 'p1', 450, 576, S, 'c', 'Sala de profesorado', ['Sala de', 'profesorado'], 's'],
   ['alm', 'p1', 450, 576, N, 'c', 'Almacén', ['Almacén'], 's'],
   ['p5', 'p2', 63, 190, N, 'e', '5.º de Primaria', ['5.º'], 'g'], ['p6', 'p2', 63, 190, S, 'e', '6.º de Primaria', ['6.º'], 'g'],
   ['zto', 'p2', 190, 255, N, 'e', 'Refuerzo ZTS (junto a 5.º)', ['Ref.', 'ZTS'], 'a'], ['bib', 'p2', 190, 318, S, 'e', 'Biblioteca', ['Biblioteca'], 'a'],
@@ -54,7 +54,7 @@ cadena('stea', 'sp2', 'sbP2', 'si4', 'si3', 'x7', 'x8', 'xB'); une('bP2', 'sbP2'
 /* Aulas */
 const PUERTA = { tea: 144, p2: 224, i4: 389, i3: 501, p1: 389, i5: 501, com: 260, asb: 260, rel: 176, p4: 176, pt: 204, fut: 269, p3: 204, as1: 352, sec: 399, dir: 399, prof: 464, alm: 464, p5: 176, p6: 176, zto: 204, bib: 204, cas: 269, as2: 352, al: 399, inf: 464, zte: 399, mus: 464 };
 AULAS.forEach(a => {
-  a.cx = (a.x1 + a.x2) / 2; a.cy = a.f === 'n' ? 88 : 226; nodo('r' + a.id, a.pl, a.cx, a.cy);
+  a.cx = (a.x1 + a.x2) / 2; a.cy = ['com', 'coc'].includes(a.id) ? 34 : a.f === 'n' ? 100 : ['tea', 'p2', 'i4', 'i3'].includes(a.id) ? 250 : 182; /* el nombre va en el centro; la salida empieza debajo o encima */ nodo('r' + a.id, a.pl, a.cx, a.cy);
   if (PUERTA[a.id]) { a.dx = Math.max(a.x1 + 10, Math.min(a.x2 - 10, PUERTA[a.id])); nodo('d' + a.id, a.pl, a.dx, a.f === 'n' ? 124 : 172); cadena('r' + a.id, 'd' + a.id, a.pl + 'k' + PUERTA[a.id]); }
   if (['tea', 'p2', 'i4', 'i3'].includes(a.id)) { nodo('o' + a.id, 'b', a.cx, 312); cadena('r' + a.id, 'o' + a.id); une('o' + a.id, 's' + a.id, 25); }
 });
@@ -102,7 +102,15 @@ function pasosRuta(a, foco) {
   else p.push('Salid al pasillo.');
   if (!directo) { if (R.cruza.length) p.push('Cruzad la clase de ' + aula(R.cruza[0]).nom.replace('Infantil ', '') + ' y salid por su puerta al patio de Infantil.'); else if (l.includes('bP2')) p.push('Salid por el porche 2, al patio de Infantil.'); else if (l.includes('bP1')) p.push('Salid por el porche 1.'); }
   if (R.v === 'e') p.push('Rodead la pista de fútbol por fuera, sin cruzarla.'); else if (R.v === 'd') p.push('Rodead el edificio por el lado de la calle' + (foco === 'cal' ? ', separados de la fachada.' : '.')); else p.push('Pasad entre el edificio y la pista de fútbol.');
-  p.push('Pista de baloncesto: fila y recuento.'); return p;
+  p.push(textoFila(a)); return p;
+}
+/* Filas en la pista de baloncesto, de derecha a izquierda, perpendiculares a la línea central */
+const FILAS = ['tea', 'i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+const corto = id => aula(id).nom.replace('Infantil ', '').replace(' de Primaria', '').replace('Aula ', '');
+function textoFila(a) {
+  const i = FILAS.indexOf(a.id); if (i < 0) return a.tipo === 'a' || a.id === 'com' ? 'Pista de baloncesto: cada alumno, a la fila de su clase. Recuento.' : 'Pista de baloncesto: recuento.';
+  const v = [FILAS[i - 1], FILAS[i + 1]].filter(Boolean).map(corto);
+  return `Pista de baloncesto: vuestra fila es la ${i ? i + 1 + '.ª' : 'primera'} empezando por la derecha, ${v.length > 1 ? 'entre ' + v.join(' y ') : 'al lado de ' + v[0]}. Recuento.`;
 }
 const nomFoco = f => !f ? '' : ZONAS[f] || aula(f).nom;
 
@@ -110,7 +118,7 @@ const INCIDENTES = {
   incendio: { n: 'Incendio', corto: 'Salir', sonido: 'continua', senal: 'Sirena continua', senalTxt: 'Suena sin parar. Hay que salir.',
     pasos: ['Se deja todo y se sale en fila por la ruta de la clase.', 'El maestro o la maestra cierra ventanas y puerta, sin llave, y cuelga «Aula revisada».', 'Si hay humo: agachados, pegados a la pared y tapando nariz y boca. Si el humo está en la ruta, por la otra escalera.', 'Si no se puede salir: aula cerrada, rendijas tapadas con ropa mojada y hacerse ver por la ventana.', 'En la pista de baloncesto, recuento.'],
     nunca: 'Usar el ascensor, abrir una puerta caliente o volver a por cosas.' },
-  terremoto: { n: 'Terremoto', corto: 'Protegerse', sonido: 'terremoto', senal: 'Sin sirena mientras tiembla', senalTxt: 'La señal es el temblor o la alerta del móvil. Si después suena la sirena continua, hay que salir.',
+  terremoto: { n: 'Terremoto', corto: 'Protegerse', sonido: 'terremoto', senal: 'Toques cortos, de dos en dos', senalTxt: 'Solo en el simulacro, unos 20 segundos: marcan lo que dura el temblor. En un terremoto real no hay sirena: avisan el propio temblor o la alerta del móvil. En los dos casos, si después suena la sirena continua, hay que salir.',
     pasos: ['Agacharse, cubrirse debajo de la mesa y agarrarse, protegiendo cabeza y nuca, lejos de ventanas y estanterías.', 'El maestro o la maestra abre la puerta para que no se bloquee. Nadie sale mientras tiembla.', 'En el patio: quedarse fuera, lejos de muros, árboles y cables.', 'Si suena la sirena continua, se sale por la ruta de la clase.', 'Si hay réplicas, agacharse donde se esté. Nadie vuelve a entrar sin permiso.'],
     nunca: 'Ponerse bajo el marco de la puerta, salir corriendo mientras tiembla o usar el ascensor.' },
   confinamiento: { n: 'Confinamiento', corto: 'Quedarse dentro', sonido: 'tres', senal: 'Tres toques de 2 segundos', senalTxt: 'Suena, para, suena, para y suena. Hay que quedarse dentro.',

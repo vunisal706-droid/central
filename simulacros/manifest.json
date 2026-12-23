@@ -1,2 +1,32 @@
-{"id":"./","name":"Simulacros y evacuación · CEIP Capitulaciones","short_name":"Simulacros","description":"Rutas de evacuación, señales y simulacros del CEIP Capitulaciones","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#c2410c","lang":"es",
-"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "id": "./",
+ "name": "Simulacros y evacuación · CEIP Capitulaciones",
+ "short_name": "Simulacros",
+ "description": "Rutas de evacuación, señales y simulacros del CEIP Capitulaciones",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
