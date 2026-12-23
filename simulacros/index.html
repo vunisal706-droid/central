@@ -9,6 +9,7 @@
 <header><div class="barra"><img src="logo.png" alt="CEIP Capitulaciones" width="58" height="50"><h1>Simulacros y evacuación</h1>
 <nav id="nav" aria-label="Secciones">
   <button data-s="rutas" class="on"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>Rutas</button>
+  <button data-s="tres"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5l8-4.5M12 12v9"/></svg>En 3D</button>
   <button data-s="que"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Señales</button>
   <button data-s="equipo"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6l7-3Z"/><path d="M9 12l2.2 2.2L15 10"/></svg>Equipo directivo</button>
 </nav>
@@ -37,11 +38,22 @@
   </div>
 </section>
 
+<section id="s-tres" hidden>
+  <div class="visor"><canvas id="lienzo" aria-label="Edificio en 3D con todas las clases evacuando a la vez"></canvas>
+    <div class="v-foco"><label for="foco3">¿Dónde está el obstáculo?</label><select id="foco3"></select></div>
+    <p class="v-pista" id="ayuda3">Toca un aula, una escalera o un pasillo para poner ahí el obstáculo. Arrastra para girar.</p>
+    <div class="v-mandos"><button class="btn pri" id="play3"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z" fill="currentColor"/></svg><span>Evacuar</span></button><button class="btn" id="vel3" aria-label="Velocidad">x1</button><button class="btn" id="cam3">Otra vista</button><button class="btn" id="env3" hidden>Enviar</button></div>
+  </div>
+  <p class="resumen3" id="res3" role="status"></p>
+  <div class="salidas3" id="sal3"></div>
+  <p class="ayuda" style="margin:14px 4px 0">El número de puntitos es orientativo y la animación no mide tiempos reales.</p>
+</section>
+
 <section id="s-que" hidden><div class="seg inc" id="incs" role="group" aria-label="Tipo de incidente"></div><div id="ficha"></div></section>
 <section id="s-equipo" hidden></section>
 </main>
 <div id="imp" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<script src="datos.js"></script><script src="plano.js"></script><script src="app.js"></script><script src="equipo.js"></script>
+<script src="datos.js"></script><script src="plano.js"></script><script src="app.js"></script><script src="tres.js"></script><script src="equipo.js"></script>
 </body></html>

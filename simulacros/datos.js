@@ -29,7 +29,8 @@ const aula = id => AULAS.find(a => a.id === id);
 
 /* ---------- Red de recorridos ----------
    Nodos: [planta, x, y]. La ruta de cada aula es el camino más corto que se aleja del incidente. */
-const ZONAS = { escC: 'Escalera central', escE: 'Escalera de emergencia' };
+const ZONAS = { escC: 'Escalera central', escE: 'Escalera de emergencia', pas2: 'Pasillo de la segunda planta', pas1: 'Pasillo de la primera planta', pasb: 'Pasillo de la planta baja, junto a 1.º y 4 años', por1: 'Porche 1', por2: 'Porche 2 (salida al patio de Infantil)' };
+const SITIO = { pas2: ['p2', 236, 148], pas1: ['p1', 236, 148], pasb: ['b', 376, 148], por1: ['b', 360, -8], por2: ['b', 360, 276] }; /* dónde se dibuja el obstáculo */
 const NODOS = {}, ARISTAS = {};
 const nodo = (id, pl, x, y) => { NODOS[id] = { id, pl, x, y }; ARISTAS[id] = []; };
 const une = (a, b, c) => { const A = NODOS[a], B = NODOS[b], k = c ?? Math.hypot(A.x - B.x, A.y - B.y); ARISTAS[a].push([b, k]); ARISTAS[b].push([a, k]); };
@@ -41,6 +42,8 @@ const extX = x => Math.round(95 + (x - 63) * .76);
   nodo(p + 'E', p, 44, 84); nodo(p + 'C', p, 352, 50); cadena(p + 'k44', p + 'E'); cadena(p + 'k352', p + 'C');
 });
 [144, 224, 260, 330, 360, 389, 501].forEach(x => nodo('bk' + x, 'b', x, CY)); cadena(...[144, 224, 260, 330, 360, 389, 501].map(x => 'bk' + x));
+/* un punto a mitad de pasillo, para poder cortarlo */
+[['p1', 204, 269], ['p2', 204, 269], ['b', 360, 389]].forEach(([p, a, b]) => { const A = p + 'k' + a, B = p + 'k' + b; [[A, B], [B, A]].forEach(([x, y]) => { ARISTAS[x] = ARISTAS[x].filter(z => z[0] !== y); }); nodo(p + 'M', p, p === 'b' ? 376 : 236, CY); cadena(A, p + 'M', B); });
 nodo('bC', 'b', 330, 50); cadena('bC', 'bk330'); une('p1C', 'bC', 100); une('p2C', 'p1C', 100); une('p2E', 'p1E', 100);
 nodo('bP1', 'b', 360, -18); nodo('bP2', 'b', 360, 312); cadena('bk360', 'bP1'); cadena('bk360', 'bP2');
 /* Exterior */
@@ -65,6 +68,7 @@ function pesos(foco) {
   const p = {}; if (!foco) return p; const pon = (v, ...l) => l.forEach(k => { p[k] = Math.max(p[k] || 0, v); });
   if (foco === 'escC') { pon(Infinity, 'p1C', 'p2C', 'bC'); return p; }
   if (foco === 'escE') { pon(Infinity, 'p1E', 'p2E', 'xE'); return p; }
+  if (SITIO[foco]) { pon(Infinity, { pas1: 'p1M', pas2: 'p2M', pasb: 'bM', por1: 'bP1', por2: 'bP2' }[foco]); return p; }
   const a = aula(foco); pon(Infinity, 'r' + foco);
   if (PUERTA[foco]) pon(3000, a.pl + 'k' + PUERTA[foco]);
   if (a.pl !== 'b') { if (Math.abs(PUERTA[foco] - 352) < 90) pon(900, a.pl + 'C'); if (a.x1 === 63) pon(900, a.pl + 'E'); }

@@ -6,12 +6,12 @@ const toast = t => { const e = $('#toast'); e.textContent = t; e.style.display =
 const preguntar = (tit, txt, si, no = 'Cancelar') => new Promise(ok => { const d = $('#dlg'); d.innerHTML = `<h2>${esc(tit)}</h2><p>${esc(txt)}</p><div class="fila" style="padding:0"><button class="btn pri" value="1">${esc(si)}</button>${no ? `<button class="btn">${esc(no)}</button>` : ''}</div>`; const fin = v => { d.onclose = null; d.close(); ok(v); }; d.querySelectorAll('button').forEach(b => b.onclick = () => fin(!!b.value)); d.onclose = () => ok(false); d.onclick = e => { if (e.target === d) fin(false); }; d.showModal(); });
 
 /* ---------- Secciones ---------- */
-function ir(s) { $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); ['rutas', 'que', 'equipo'].forEach(k => $('#s-' + k).hidden = k !== s); $('#porValidar').hidden = s === 'equipo'; if (s !== 'que') callar(); if (s !== 'rutas') plano.parar(); if (s === 'equipo') abrirEquipo(); }
+function ir(s) { $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); ['rutas', 'tres', 'que', 'equipo'].forEach(k => $('#s-' + k).hidden = k !== s); $('#porValidar').hidden = s === 'equipo'; if (s !== 'que') callar(); if (s !== 'rutas') plano.parar(); if (s === 'tres') abrir3D(); else if (window.V3) V3.parar(); if (s === 'equipo') abrirEquipo(); }
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); };
 
 /* ---------- Rutas ---------- */
 const opciones = (f, sel) => ['b', 'p1', 'p2'].map(p => `<optgroup label="${PLANTAS[p]}">${AULAS.filter(a => a.pl === p && f(a)).map(a => `<option value="${a.id}"${sel === a.id ? ' selected' : ''}>${esc(a.nom)}</option>`).join('')}</optgroup>`).join('');
-const opFoco = sel => `<option value="">Sin localizar o fuera del edificio</option><optgroup label="Escaleras">${Object.entries(ZONAS).map(([k, n]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>` + opciones(() => true, sel);
+const opFoco = sel => `<option value="">Sin localizar o fuera del edificio</option><optgroup label="Escaleras, pasillos y salidas">${Object.entries(ZONAS).map(([k, n]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>` + opciones(() => true, sel);
 const valido = f => ZONAS[f] || AULAS.some(a => a.id === f) ? f : '';
 const qs = new URLSearchParams(location.search);
 let pl = 'p2', mi = '', foco = valido(qs.get('foco') || ''), andando = false;
@@ -33,7 +33,7 @@ function pintarRutas() {
 $('#edif').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { pl = b.dataset.p; pintarRutas(); } };
 $('#plantas').onclick = e => { const b = e.target.closest('button'); if (b) { pl = b.dataset.p; pintarRutas(); } };
 $('#miAula').onchange = e => { mi = e.target.value; ls.set('aula', mi); if (mi) pl = aula(mi).pl; pintarRutas(); };
-$('#foco').onchange = e => { foco = e.target.value; if (foco && aula(foco) && !mi) pl = aula(foco).pl; pintarRutas(); };
+$('#foco').onchange = e => { foco = e.target.value; if (foco && !mi) pl = aula(foco)?.pl || SITIO[foco]?.[0] || pl; pintarRutas(); };
 const tocar = e => { const g = e.target.closest('[data-aula]'); if (!g || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); foco = foco === g.dataset.aula ? '' : g.dataset.aula; $('#foco').value = foco; pintarRutas(); };
 $('#svg').addEventListener('click', tocar); $('#svg').addEventListener('keydown', tocar);
 $('#btnVer').onclick = () => {

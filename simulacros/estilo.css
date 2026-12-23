@@ -33,6 +33,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:42px;text-overflow:
 .sal{font-weight:600}
 .pasos{list-style:none;counter-reset:p;margin:0;padding:0}.pasos li{counter-increment:p;position:relative;padding:4px 0 20px 50px;margin:0;font-size:1.1rem;line-height:1.4}.pasos li:before{content:counter(p);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;display:grid;place-items:center;z-index:1}.pasos li:after{content:"";position:absolute;left:15px;top:30px;bottom:-4px;width:4px;background:var(--c);opacity:.28}.pasos li:last-child:after{display:none}.pasos li:last-child:not(:only-child):before{background:#0b8457}
 .pistaf{display:block;width:100%;max-width:560px;height:auto}
+/* Edificio en 3D */
+.visor{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--som);background:linear-gradient(#dbe9ff,#f3f8ff 60%,#e4f4e9);height:min(70vh,700px);min-height:430px}.visor canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.visor canvas:active{cursor:grabbing}
+.v-foco{position:absolute;left:16px;top:16px;width:310px;max-width:calc(100% - 32px)}.v-pista{position:absolute;right:20px;top:20px;margin:0;max-width:290px;font-size:.96rem;line-height:1.35;color:var(--mu);text-align:right;pointer-events:none}
+.v-mandos{position:absolute;left:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap}.v-mandos .btn:not(.pri){background:#fff;box-shadow:0 2px 10px rgba(24,35,90,.14)}
+.resumen3{font-size:1.2rem;font-weight:600;margin:18px 4px 12px;line-height:1.35}.salidas3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 28px;padding:0 4px}.salidas3 h3{margin:0 0 8px;display:flex;align-items:center;gap:9px}.salidas3 h3 i{width:14px;height:14px;border-radius:50%;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#fff;border-radius:99px;padding:5px 14px;font-weight:600;font-size:1rem;box-shadow:0 0 0 1px var(--li)}.chips .ya{background:var(--okl);color:#075e3d;box-shadow:none}.chips .ya:after{content:" ✓"}
 /* Piezas comunes */
 .card{background:#fff;border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:var(--som)}
 .fila{display:flex;flex-wrap:wrap;gap:10px}
@@ -60,7 +66,8 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-b
 main{padding:12px 12px 110px}.mapa{grid-template-columns:minmax(0,1fr);gap:0}.lado{position:static}.filtros{grid-template-columns:1fr 1fr;gap:10px}.filtros label{font-size:.95rem;white-space:nowrap}#edif{max-width:420px;margin:0 auto 8px}.plano{margin:0 -12px;border-radius:24px;padding:12px 8px 16px}.plano .fila,.plano .ley{padding-left:8px;padding-right:8px}.ayuda{padding:0 4px}#toast{bottom:96px}.crono{top:68px}.ficha{grid-template-columns:minmax(0,1fr);gap:16px}.tres{grid-template-columns:repeat(2,1fr)}}
 /* el blur de la cabecera atraparía la barra fija de abajo */
 @media(max-width:940px){header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.96)}}
-@media(max-width:640px){header img{width:46px}.dos{grid-template-columns:minmax(0,1fr)}.card{padding:18px 16px}.abajo{grid-template-columns:minmax(0,1fr);padding:24px 4px 0}.reloj{font-size:2.8rem}.fila .btn{flex:1 1 auto}.crono .btn{flex:0 1 auto}}
+@media(max-width:940px){.visor{margin:0 -12px;height:66vh;border-radius:24px}.v-pista{top:auto;bottom:76px;left:18px;right:18px;max-width:none;text-align:left;font-size:.9rem}nav button{font-size:.84rem}}
+@media(max-width:640px){.v-mandos .btn{padding:10px 16px}header img{width:46px}.dos{grid-template-columns:minmax(0,1fr)}.card{padding:18px 16px}.abajo{grid-template-columns:minmax(0,1fr);padding:24px 4px 0}.reloj{font-size:2.8rem}.fila .btn{flex:1 1 auto}.crono .btn{flex:0 1 auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #imp{display:none}
 @media print{@page{size:A4 portrait;margin:12mm}body{background:#fff;animation:none}body>*:not(#imp){display:none!important}#imp{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}

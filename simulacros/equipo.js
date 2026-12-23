@@ -143,3 +143,4 @@ function datosDemo() {
   return { grupos: g, lista: { d1: { tipo: 'incendio', foco: 'com', fecha: '2026-03-12', hora: '10:30', sorpresa: true, grupos: g, inicio: t, fin: t + 472e3, rec: r, rev: v, inc: { atasco: true }, obs: 'Ejemplo de demostración.', check: { sirena: true, vias: true } }, d2: { tipo: 'confinamiento', fecha: '2025-11-20', grupos: g, inicio: t, fin: t, totalMano: 645, aMano: true } } };
 }
 if (DEMO || location.hash === '#equipo') ir('equipo');
+if (qs.has('3d')) ir('tres'); /* enlace directo al edificio en 3D */

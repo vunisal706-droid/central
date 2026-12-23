@@ -32,6 +32,7 @@ function svgPlanta(pl, o = {}) {
     const v = ruta(a, o.foco || '').v, solo = o.solo === a.id, puerta = PUERTA[a.id] && !mudoEn(a, o);
     g += `<g data-aula="${a.id}"${tc(a.id)}><rect x="${a.x1 + 1.5}" y="${a.y1 + 1.5}" width="${a.x2 - a.x1 - 3}" height="${a.y2 - a.y1 - 3}" rx="5" fill="${rellenoDe(a, o)}" ${solo ? `stroke="${COL[v]}" stroke-width="4"` : ''}/>${puerta ? `<rect x="${a.dx - 8}" y="${a.f === 'n' ? 126 : 165}" width="16" height="4.5" rx="2" fill="${solo || !o.solo ? COL[v] || '#dc2626' : '#aab4cd'}"/>` : ''}</g>`;
   });
+  if (o.toca) Object.entries(SITIO).forEach(([id, [p, x, y]]) => { if (p === pl) g += `<g data-aula="${id}"${tc(id)}><rect x="${id[2] === 's' ? x - (id === 'pasb' ? 14 : 34) : x - 14}" y="${id[2] === 's' ? 131 : y - 14}" width="${id[2] === 's' && id !== 'pasb' ? 68 : 28}" height="${id[2] === 's' ? 34 : 28}" fill="#fff" fill-opacity="0"/></g>`; });
   return g;
 }
 /* Los nombres se pintan los últimos, por encima de rutas y puntitos */
@@ -41,6 +42,7 @@ function rotulos(pl, o = {}) {
   let g = rotulo(['Escalera'], pl === 'b' ? 315.5 : 351.5, 44, pl === 'b' ? 14.5 : 16, '#1e3a8a', o.foco === 'escC' ? '#fecaca' : CLARO.c);
   if (pl === 'b') g += rotulo(['Porche 1'], 212, -10, 16, '#475277', '#f4f6fb') + rotulo(['Patio de Infantil'], 319, 306, 16, '#0b6b47', '#fff');
   else g += rotulo(['Emerg.'], 44, 48, 13.5, '#9a3412', '#fff');
+  if (SITIO[o.foco] && SITIO[o.foco][0] === pl) g += llama(SITIO[o.foco][1], SITIO[o.foco][2]);
   return g + AULAS.filter(a => a.pl === pl).map(a => {
     const fo = o.foco === a.id, e = o.estado ? o.estado(a) : null, ap = o.solo && o.solo !== a.id && !fo, mudo = mudoEn(a, o), x = (a.x1 + a.x2) / 2, y = (a.y1 + a.y2) / 2;
     const largo = Math.max(...a.lin.map(z => z.length)), tam = Math.min(a.tipo === 'g' ? 27 : 19, (a.x2 - a.x1 - 6) / largo * 2.2);
@@ -51,7 +53,7 @@ function rotulos(pl, o = {}) {
 /* El edificio en volumen: sirve para elegir planta y enseña cómo baja la ruta */
 const ISO = { b: 0, p1: 1, p2: 2, ext: 0 }, ALTO = 66;
 const iso = (x, y, z = 0) => [x * .5 - y * .3 + 176, x * .1 + y * .235 + 196 - z * ALTO];
-const enPlano = ([x, y]) => [(x - 95) / .76 + 63, (y - 405) * 1.2 + 10];
+const enPlano = ([x, y]) => [(x - 95) / .76 + 63, y < 405 ? (y - 405) * 1.2 + 10 : y < 571 ? (y - 405) * 276 / 166 + 10 : 286 + (y - 571) * 1.3];
 const poli = (l, z) => l.map(([x, y]) => iso(x, y, z).map(n => n.toFixed(1)).join()).join(' ');
 const caja = (x1, y1, x2, y2) => [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
 function svgEdificio(sel, mi, foco) {
@@ -66,6 +68,7 @@ function svgEdificio(sel, mi, foco) {
     g += `<polygon points="${poli([[63, 286], [576, 286]], z)} ${iso(576, 286, z).map((n, i) => n + i * 7).join()} ${iso(63, 286, z).map((n, i) => n + i * 7).join()}" fill="${on ? TINTA : '#97a3c0'}"/><polygon points="${poli([[576, 286], [576, 10]], z)} ${iso(576, 10, z).map((n, i) => n + i * 7).join()} ${iso(576, 286, z).map((n, i) => n + i * 7).join()}" fill="${on ? '#2c3a82' : '#b3bdd4'}"/>`;
     g += `<polygon points="${poli(l, z)}" fill="#f3f5fa" stroke="${on ? TINTA : '#aab4cd'}" stroke-width="${on ? 2.5 : 1.2}" stroke-linejoin="round"/>`;
     AULAS.filter(x => x.pl === p).forEach(x => { g += `<polygon points="${poli(caja(x.x1 + 4, x.y1 + 4, x.x2 - 4, x.y2 - 4), z)}" fill="${x.id === foco ? '#ef4444' : x.id === mi ? COL[R.v] || '#dc2626' : on ? (CLARO[ruta(x, foco).v] && !mudoEn(x, { foco }) ? CLARO[ruta(x, foco).v] : '#fff') : '#fff'}"/>`; });
+    if (SITIO[foco] && SITIO[foco][0] === p) { const c = iso(SITIO[foco][1], SITIO[foco][2], z); g += `<circle cx="${c[0]}" cy="${c[1]}" r="9" fill="#ef4444" stroke="#fff" stroke-width="3"/>`; }
     if (t) g += linea(t.q, z);
     g += '</g>';
   });
