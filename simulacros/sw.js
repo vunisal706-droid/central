@@ -1,4 +1,4 @@
-const CACHE='simulacros-v4-b2612232135';
+const CACHE='simulacros-v5-b2612232135';
 const ASSETS=['./','./index.html','./manifest.json','./logo.png','./estilo.css','./datos.js','./plano.js','./app.js','./equipo.js','./tres.js','./three-min.js','./fuentes/barlow-500.woff2','./fuentes/barlow-600.woff2','./fuentes/barlow-700.woff2','./fuentes/barlow-sc-700.woff2','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()));

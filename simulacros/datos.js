@@ -73,7 +73,7 @@ function pesos(foco) {
   if (PUERTA[foco]) pon(3000, a.pl + 'k' + PUERTA[foco]);
   if (a.pl !== 'b') { if (Math.abs(PUERTA[foco] - 352) < 90) pon(900, a.pl + 'C'); if (a.x1 === 63) pon(900, a.pl + 'E'); }
   if (foco === 'coc') pon(3000, 'xE', 'xc');                     /* la escalera de emergencia baja junto a la cocina */
-  if (foco === 'com') pon(3000, 'bk330', 'bC', 'xP1', 'xc');     /* la escalera central y el porche 1 dan al comedor */
+  if (foco === 'com') pon(3000, 'bk330', 'bC', 'xc');     /* la escalera central da al comedor; 1.º y 5 años sí salen por la entrada principal (porche 1), indicado por Dirección */
   if (foco === 'cal') pon(3000, 'bk330', 'bk360', 'bC', 'bP2', 'sbP2'); /* calderas: vestíbulo, escalera central y porche 2 */
   if (foco === 'tea') pon(900, 'xE'); if (foco === 'asb') pon(900, 'bk330', 'bC');
   return p;
