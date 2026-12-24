@@ -63,6 +63,15 @@ main{align-items:start}
 .visor{order:-1;top:0;z-index:5;height:40vh;height:40dvh;min-height:230px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 header{padding:8px 12px;gap:10px}header img{height:40px}header .sub{display:none}.imp label{display:none}.imp select{max-width:180px}
 .tipos{padding:10px 12px}.ayuda3d{display:none}.medidas{left:8px;right:8px;bottom:8px;padding:5px 10px;font-size:.82rem}.aviso-est{font-size:.8rem}.bandejas{left:8px;top:8px}}
+/* Plantillas */
+.plantillas{display:none;max-width:1260px;margin:0 auto 30px;padding:24px}body.pl main{display:none}body.pl .plantillas{display:block}
+.tipo.busca{background:#ecfeff;color:#155e75}.tipo.busca.on{border-color:var(--color-secondary);background:#cffafe;color:#164e63}
+.pl-webs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.pl-webs button{text-align:left;background:#fff;border:2px solid #e7d3c4;border-radius:14px;padding:12px 14px;font:600 1rem 'Nunito';color:var(--color-text);cursor:pointer;min-height:64px}.pl-webs b{display:block;font-weight:800}.pl-webs small{font-size:.86rem;color:var(--color-text-muted)}.pl-webs [aria-checked=true]{border-color:var(--color-primary);background:var(--color-primary-light)}
+.pl-fila{display:flex;gap:10px}.pl-fila input{flex:1}.pl-fila .btn{width:auto;margin:0;white-space:nowrap}
+.pl-temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px 26px;margin:18px 0 24px}.plantillas h3{font:700 1.12rem 'Baloo 2',cursive;margin:0 0 6px}.plantillas .pl-extra p{margin:0 0 10px;font-size:.95rem}
+.pl-chips{display:flex;flex-wrap:wrap;gap:8px}.pl-chips a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:99px;background:var(--color-primary-light);color:var(--color-primary-dark);font-weight:700;font-size:.95rem;text-decoration:none;box-shadow:0 0 0 1px var(--color-border)}.pl-chips a:hover{background:#ffedd5}
+.pl-extra{display:grid;grid-template-columns:1fr 1fr;gap:26px}.pl-webs button:focus-visible,.pl-chips a:focus-visible{outline:3px solid var(--color-secondary);outline-offset:3px}
+@media(max-width:860px){.plantillas{margin:0 12px 24px;padding:18px 16px}.pl-webs{grid-template-columns:1fr 1fr}.pl-extra{grid-template-columns:minmax(0,1fr)}.pl-fila{flex-wrap:wrap}.pl-fila input{flex:1 1 100%}.pl-fila .btn{width:100%}}
 #toast{max-width:92vw;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;border-left:5px solid var(--ok);border-radius:12px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-weight:800;display:none;z-index:9}
 #cargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-text-muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -119,7 +128,22 @@ header{padding:8px 12px;gap:10px}header img{height:40px}header .sub{display:none
     <div class="ayuda3d">Arrastra para girar · rueda para zoom</div>
   </section>
 </main>
+<section class="panel plantillas" id="plantillas" aria-labelledby="plTit">
+  <h2 id="plTit">Plantillas para imprimir</h2>
+  <p class="desc">Elige la web y busca. Se abre en otra pestaña.</p>
+  <div class="pl-webs" id="plWebs" role="radiogroup" aria-label="Web donde buscar"></div>
+  <form id="plForm" class="campo"><label for="plTxt">¿Qué quieres imprimir?</label>
+    <div class="pl-fila"><input type="text" id="plTxt" placeholder="Por ejemplo: llavero de gato" autocomplete="off"><button class="btn" id="plIr" type="submit">Buscar</button></div>
+    <p class="desc" id="plAv" aria-live="polite" style="margin:8px 0"></p>
+    <label class="check"><input type="checkbox" id="plIng" checked>Pasarlo al inglés</label></form>
+  <div class="pl-temas" id="plTemas"></div>
+  <div class="pl-extra"><div><h3>Proyectos ya preparados para clase</h3><p>En Printables, con la explicación de la actividad. Están casi todos en inglés.</p>
+    <div class="pl-chips"><a href="https://www.printables.com/education" target="_blank" rel="noopener noreferrer">Todos los proyectos educativos</a><a href="https://www.printables.com/education?subject=45" target="_blank" rel="noopener noreferrer">Educación especial</a></div></div>
+  <div><h3>Cómo imprimirlo</h3><ol class="pasos" style="margin-top:0"><li>Descarga el archivo <b>STL</b> (o 3MF). Algunas webs piden registrarse.</li><li>Ábrelo en <b>Creality Print</b> y comprueba que cabe: la K1 llega a 22 × 22 × 25 cm.</li><li>Si tiene partes en el aire, activa los <b>soportes</b>.</li><li>Lamina y envíalo a la impresora.</li></ol></div></div>
+  <p class="nota">Son webs abiertas a todo el mundo: mejor que busque el profesorado. Cada modelo tiene su autor y su licencia; míralos antes de publicarlo o repartirlo fuera del cole.</p>
+</section>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="./plantillas.js"></script>
 <script src="./lib/jszip.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -299,8 +323,8 @@ const gramos=g=>g<10?Math.max(1,Math.round(g)):Math.round(g);
 let tipo='llavero',P={},color=COLORES[0],color2='#eab308',dos=true,ultimaGeo=null;
 const SIN_RELIEVE=['regletas','tangram'];
 const alturaCorte=()=>tipo==='sello'?3:+P.grosor;
-$('#tipos').innerHTML=Object.entries(T).map(([k,v])=>`<button class="tipo" role="tab" data-k="${k}"><span aria-hidden="true">${v.i}</span>${v.n}</button>`).join('');
-$('#tipos').onclick=e=>{const b=e.target.closest('.tipo');if(b)elegir(b.dataset.k);};
+$('#tipos').innerHTML=`<button class="tipo busca" role="tab" data-k="plantillas"><span aria-hidden="true">🔎</span>Plantillas</button>`+Object.entries(T).map(([k,v])=>`<button class="tipo" role="tab" data-k="${k}"><span aria-hidden="true">${v.i}</span>${v.n}</button>`).join('');
+$('#tipos').onclick=e=>{const b=e.target.closest('.tipo');if(!b)return;const pl=b.dataset.k==='plantillas';Plantillas.ver(pl);if(pl)document.querySelectorAll('.tipo').forEach(x=>x.classList.toggle('on',x===b));else elegir(b.dataset.k);};
 $('#colores').innerHTML=COLORES.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Color ${c}"></button>`).join('');
 $('#colores').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;marcarColor();pintar();};
 $('#colores2').innerHTML=COLORES.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Color ${c}"></button>`).join('');
@@ -430,7 +454,7 @@ $('#gcFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
 /* ---------- Arranque ---------- */
 try{const i=localStorage.getItem('taller3d-imp');if(i&&IMPRESORAS[i])$('#impresora').value=i;}catch(e){}
 dibujarCama();marcarColor();
-fetch('./fonts/fredoka.json').then(r=>r.json()).then(j=>{FONT=new FontLoader().parse(j);$('#cargando').remove();try{if(localStorage.getItem('taller3d-nov')!=='3'){localStorage.setItem('taller3d-nov','3');setTimeout(()=>toast('✨ Novedad: pega la lista de clase y salen todas las piezas de una vez, con el tiempo y los gramos aproximados'),800);}}catch(e){}
+fetch('./fonts/fredoka.json').then(r=>r.json()).then(j=>{FONT=new FontLoader().parse(j);$('#cargando').remove();try{if(localStorage.getItem('taller3d-nov')!=='4'){localStorage.setItem('taller3d-nov','4');setTimeout(()=>toast('✨ Novedad: pestaña «Plantillas» para buscar miles de modelos listos para imprimir'),800);}}catch(e){}
   let k='heroes';try{const g=localStorage.getItem('taller3d-tipo');if(g&&T[g])k=g;}catch(e){}elegir(k);})
  .catch(()=>{$('#cargando').textContent='No se ha podido cargar la letra. Recarga la página.';});
 }
