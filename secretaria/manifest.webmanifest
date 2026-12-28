@@ -1,0 +1,42 @@
+{
+ "id": "./",
+ "name": "Buscador de secretaría",
+ "short_name": "Secretaría",
+ "description": "Rutas de Séneca y dudas de secretaría, del CEIP Capitulaciones",
+ "lang": "es-ES",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "theme_color": "#0f1b63",
+ "background_color": "#e6ebfa",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icons/secretaria-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/secretaria-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/secretaria-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/secretaria-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
