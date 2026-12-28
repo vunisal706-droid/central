@@ -1,5 +1,5 @@
-const CACHE = 'secretaria-v1-b2612281929';
-const SHELL = ['./index.html', './manifest.webmanifest', './icons/secretaria-192.png', './icons/secretaria-512.png'];
+const CACHE = 'secretaria-v2';
+const SHELL = ['./index.html', './manifest.webmanifest', './icons/brujula-192.png', './icons/brujula-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('secretaria-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Con conexión, siempre la versión de internet; sin conexión, la última guardada.
