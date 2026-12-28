@@ -880,6 +880,16 @@ function formPlantilla(t){
   });
 }
 $('m-plant').addEventListener('click',abrirPlantillas);
+/* Enlace directo a una plantilla: #plantilla=ID&caso=N (lo usa el Buscador de secretaría) */
+function plantillaPorEnlace(){
+  const m=/^#plantilla=([a-z-]+)(?:&caso=(\d+))?$/.exec(location.hash); if(!m) return;
+  const t=PLANTILLAS.find(x=>x.id===m[1]); if(!t) return;
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  formPlantilla(t);
+  const s=m[2]!=null&&$('pl-inc'); if(s&&s.options[+m[2]]) s.selectedIndex=+m[2];
+}
+window.addEventListener('hashchange',plantillaPorEnlace);
+window.addEventListener('load',()=>setTimeout(plantillaPorEnlace,300));
 $('m-familias').addEventListener('click',()=>{
   let t='';
   try{ const s=window.getSelection(); if(s&&s.rangeCount&&hoja.contains(s.anchorNode)) t=s.toString().trim(); }catch(e){}
