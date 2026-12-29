@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:04,950
+Factura electrónica en Séneca, de principio a fin. Para secretaría y dirección
+
+2
+00:00:05,200 --> 00:00:07,950
+La factura llega sola a Séneca
+
+3
+00:00:08,000 --> 00:00:12,950
+Conformidad es decir: «está bien, se puede pagar»
+
+4
+00:00:13,000 --> 00:00:17,450
+No hay que darle registro de entrada. Ya lo trae
+
+5
+00:00:17,700 --> 00:00:21,350
+Usa el perfil Responsable Gestión Económica
+
+6
+00:00:21,400 --> 00:00:24,950
+Gestión económica → Actividad económica
+
+7
+00:00:25,000 --> 00:00:26,950
+Luego, Gestión de Asiento
+
+8
+00:00:27,000 --> 00:00:30,950
+Y ahí, Bandeja facturas-e
+
+9
+00:00:31,200 --> 00:00:33,550
+La nueva sale como PENDIENTE
+
+10
+00:00:33,600 --> 00:00:36,350
+Pulsa el icono azul y ábrela
+
+11
+00:00:36,400 --> 00:00:42,550
+Comprueba estas tres cosas
+
+12
+00:00:42,600 --> 00:00:46,750
+¿Está mal? Elige Rechazar factura-e y di por qué
+
+13
+00:00:47,000 --> 00:00:49,550
+Pulsa encima de la factura
+
+14
+00:00:49,600 --> 00:00:54,150
+Elige Generar Doc. Conformidad
+
+15
+00:00:54,200 --> 00:00:58,750
+Cambia el estado, pero aún no se ha enviado
+
+16
+00:00:59,000 --> 00:01:01,350
+Este es el paso que más se olvida
+
+17
+00:01:01,400 --> 00:01:05,550
+Ve a Utilidades → Documentos Solicitados
+
+18
+00:01:05,600 --> 00:01:09,750
+Elige Enviar a bandeja de firma
+
+19
+00:01:09,800 --> 00:01:13,250
+Ahora sí: le ha llegado a la dirección
+
+20
+00:01:13,500 --> 00:01:17,050
+Esto lo hace la dirección, con su perfil
+
+21
+00:01:17,100 --> 00:01:21,250
+Lo firma en Utilidades → Bandeja de firmas
+
+22
+00:01:21,300 --> 00:01:23,850
+Hasta que no firme, no se puede seguir
+
+23
+00:01:23,900 --> 00:01:27,250
+Cuando firma, pone CONFORMADA
+
+24
+00:01:27,500 --> 00:01:30,250
+Vuelve secretaría a Bandeja facturas-e
+
+25
+00:01:30,300 --> 00:01:36,750
+Pulsa en la factura y elige Aceptar factura-e
+
+26
+00:01:37,000 --> 00:01:40,550
+Casi todo viene ya puesto
+
+27
+00:01:40,600 --> 00:01:44,150
+¿Es de un programa, como el PROA? Marca Sí
+
+28
+00:01:44,200 --> 00:01:47,750
+Elige la subcuenta: en qué se ha gastado
+
+29
+00:01:47,800 --> 00:01:51,350
+¿Ya la has pagado? Márcalo y pon la fecha
+
+30
+00:01:51,400 --> 00:01:54,950
+¿Aún no? Déjalo y vuelve cuando la pagues
+
+31
+00:01:55,000 --> 00:01:57,550
+Acepta con el ✓ y ya está en tus cuentas
+
+32
+00:01:57,800 --> 00:02:02,150
+Mira qué pone en Estado
+
+33
+00:02:02,200 --> 00:02:07,350
+Ahí sabes a quién le toca
+
+34
+00:02:07,400 --> 00:02:12,050
+Truco: marca Ver solo mis facturas pendientes
+
+35
+00:02:12,300 --> 00:02:16,250
+Hay 30 días para la conformidad
+
+36
+00:02:16,300 --> 00:02:20,050
+Y otros 20 días para pagarla
+
+37
+00:02:20,100 --> 00:02:24,050
+Si te pasas, perjudicas al proveedor
+
+38
+00:02:24,300 --> 00:02:28,850
+Sin su firma no se puede aceptar
+
+39
+00:02:28,900 --> 00:02:33,450
+Al anularla, se borra de tus cuentas
+
+40
+00:02:33,500 --> 00:02:38,050
+Pasa todos los años, por el cierre de la Junta
+
+41
+00:02:38,200 --> 00:02:51,800
+Haz una captura y guárdalo
