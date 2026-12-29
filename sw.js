@@ -1,4 +1,4 @@
-const CACHE_NAME = 'capitoolsapp-v3-b2612291316';
+const CACHE_NAME = 'capitoolsapp-v3-b2612291700';
 const urlsToCache = [
   './index.html',
   './manifest.json',
@@ -8,7 +8,8 @@ const urlsToCache = [
   './apple-touch-icon.png',
   './favicon.png',
   './asistente.js',
-  './asistente-robot.png'
+  './asistente-robot.png',
+  './iconos3d.webp?v=1'
 ];
 
 // Instalar: cachear recursos y activar de inmediato

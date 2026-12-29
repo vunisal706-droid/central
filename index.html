@@ -102,6 +102,16 @@ main{max-width:760px;margin:0 auto;padding:0 18px}
 .rapida:active{transform:scale(.97)}
 @media(hover:hover){.rapida:hover{box-shadow:0 6px 18px rgba(20,35,60,.12)}}
 
+/* Iconos 3D */
+.i3{display:grid;place-items:center}
+.con3d .i3{width:72px;height:72px;background:url(iconos3d.webp?v=1) calc(var(--x)*100%/7) calc(var(--y)*100%/3)/800% 400%;transition:transform .2s ease}
+.con3d .i3 svg{display:none}
+.con3d .rapida{justify-content:center;gap:6px;padding:12px 6px 14px}
+.con3d .fila .ic:has(.i3){width:56px;height:56px;background:none;border-radius:0}
+.con3d .fila .i3{width:58px;height:58px}
+@media(hover:hover){.con3d .rapida:hover .i3,.con3d .fila:hover .i3{transform:translateY(-3px) scale(1.05)}}
+@media(max-width:480px){.con3d .rapida .i3{width:60px;height:60px}}
+
 /* Filas tipo Séneca */
 .lista{display:flex;flex-direction:column;gap:12px}
 .fila{
@@ -436,7 +446,7 @@ a.kpi{color:inherit;transition:box-shadow .15s ease}
     <h3 id="titNov">✨ Novedades de Capitoolappciones</h3>
     <p class="sub">Novedades:</p>
     <ul>
-      <li>✨ <b>Brújula Séneca</b>: crea una actividad en el Cuaderno de Séneca y pon la nota, con vídeo.</li>
+      <li>✨ Las apps estrenan <b>iconos en 3D</b> para encontrarlas de un vistazo.</li>
     </ul>
     <div class="botones"><button class="btn prim" id="btnNovOk">Entendido</button></div>
   </div>
@@ -480,6 +490,11 @@ const I = {
   capitia:'<path d="M9.94 3.5 11 7l3.5 1.06L11 9.12 9.94 12.6 8.88 9.12 5.4 8.06 8.88 7z"/><path d="M17 12.5l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7z"/><path d="M6 16.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/>'
 };
 const svg = (k, cls='ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+
+/* Iconos con volumen: una sola imagen; si no carga, siguen los de trazo */
+const I3=['tablon','sustituciones','simulacros','sesiones','secretaria','agenda','horario','guia','reunion','evaluacion','plan','programas','sda','problemas','agora','registro','pdfword','podcast','texto','capitia','formacion','mural','impresora3d','heroes','parte','aulapt','refuerzo','conducta','sociograma','web','portal'];
+const ico3 = k => { const n=I3.indexOf(k); return n<0 ? svg(k) : `<i class="i3" style="--x:${n%8};--y:${n>>3}">${svg(k)}</i>`; };
+(()=>{ const i=new Image(); i.onload=()=>document.documentElement.classList.add('con3d'); i.src='iconos3d.webp?v=1'; })();
 
 /* ---------- Herramientas ---------- */
 const APPS = [
@@ -555,7 +570,7 @@ const ls = {
 
 function fila(a){
   return `<a class="fila${a.destacada?' destacada':''}" href="${a.url}" target="_blank" rel="noopener">
-    <span class="ic">${svg(a.ic)}</span>
+    <span class="ic">${ico3(a.ic)}</span>
     <span class="txt">${a.destacada?'<span class="etq">Empieza por aquí</span>':''}<b>${esc(a.nom)}</b><span>${esc(a.desc)}</span></span>
     ${svg('chev','ico chev')}
   </a>`;
@@ -579,7 +594,7 @@ const visibles = ()=> POR_DEFECTO.filter(id=>!ocultas.includes(id));
 function pintarRapidas(){
   document.getElementById('rapidas').innerHTML = visibles().map(id=>{
     const a = porId[id];
-    return `<a class="rapida" href="${a.url}" target="_blank" rel="noopener" title="${esc(a.nom)}">${svg(a.ic)}<span>${esc(a.corto)}</span></a>`;
+    return `<a class="rapida" href="${a.url}" target="_blank" rel="noopener" title="${esc(a.nom)}">${ico3(a.ic)}<span>${esc(a.corto)}</span></a>`;
   }).join('');
 }
 pintarRapidas();
@@ -917,7 +932,7 @@ document.getElementById('campana').onclick = ()=>{
 document.getElementById('tablon').addEventListener('click', e=>{ if (e.target.closest('a')) marcarVistos(); });
 
 /* ---------- Novedades (una sola vez por dispositivo) ---------- */
-const NOV = 'capi-novedades-seneca-v52';
+const NOV = 'capi-novedades-iconos3d-v53';
 const veloNov = document.getElementById('veloNov');
 if(!ls.get(NOV,false)) setTimeout(()=>veloNov.classList.add('abierto'), 500);
 document.getElementById('btnNovOk').onclick = ()=>{ ls.set(NOV,true); veloNov.classList.remove('abierto'); };
