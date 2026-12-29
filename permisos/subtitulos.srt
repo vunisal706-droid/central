@@ -1,0 +1,211 @@
+1
+00:00:00,450 --> 00:00:04,587
+Cuántos días te tocan por cada permiso, y cómo pedirlo en Séneca.
+
+2
+00:00:04,890 --> 00:00:11,206
+Curso 26/27, con la información revisada a 29 de diciembre de 2026.
+
+3
+00:00:12,317 --> 00:00:14,216
+El vídeo tiene dos partes.
+
+4
+00:00:14,530 --> 00:00:16,815
+Primero, cuántos días te tocan.
+
+5
+00:00:17,126 --> 00:00:19,622
+Después, cómo pedirlo en Séneca.
+
+6
+00:00:19,936 --> 00:00:23,927
+En pantalla tienes el minuto de cada una, por si quieres ir directo.
+
+7
+00:00:25,317 --> 00:00:27,943
+Primera parte: cuántos días te tocan.
+
+8
+00:00:29,817 --> 00:00:34,296
+Asuntos propios: 6 por curso, y como mucho 2 en días de clase.
+
+9
+00:00:34,593 --> 00:00:39,656
+Ingreso o enfermedad grave de un familiar: 5 o 4, según el parentesco.
+
+10
+00:00:39,968 --> 00:00:43,768
+Hijo menor de 9 años con una enfermedad contagiosa: 3.
+
+11
+00:00:44,088 --> 00:00:46,707
+Y por boda o pareja de hecho: 15.
+
+12
+00:00:48,517 --> 00:00:50,961
+Lo nuevo es el permiso por fallecimiento.
+
+13
+00:00:51,294 --> 00:00:56,494
+Desde el 26 de noviembre son 10 días hábiles por tu pareja, tus padres o tus hijos.
+
+14
+00:00:56,819 --> 00:01:00,446
+Y puedes empezarlos cualquier día de las cuatro semanas siguientes.
+
+15
+00:01:02,450 --> 00:01:04,888
+También cambia el permiso por nacimiento.
+
+16
+00:01:05,216 --> 00:01:07,571
+Si tu hijo nace desde el 26 de noviembre,
+
+17
+00:01:07,571 --> 00:01:11,153
+tienes una semana más, o dos si eres familia monoparental.
+
+18
+00:01:11,502 --> 00:01:14,644
+Esa semana nueva se puede pedir desde el 1 de marzo.
+
+19
+00:01:16,650 --> 00:01:20,395
+Para no liarte con las cuentas, usa esta calculadora gratuita.
+
+20
+00:01:21,650 --> 00:01:24,777
+Dices qué ha pasado, quién es y qué día empiezas.
+
+21
+00:01:25,093 --> 00:01:29,682
+Y te da los días, la fecha de vuelta y el motivo que tienes que elegir en Séneca.
+
+22
+00:01:29,991 --> 00:01:33,877
+Escanea el código con el móvil, o abre el enlace de la descripción.
+
+23
+00:01:37,283 --> 00:01:40,034
+Segunda parte: cómo pedirlo en Séneca.
+
+24
+00:01:41,783 --> 00:01:44,388
+Todo se hace en Séneca, sin papeles.
+
+25
+00:01:44,711 --> 00:01:46,854
+Entra con tu perfil de Profesorado.
+
+26
+00:01:47,189 --> 00:01:50,083
+En el menú, abre Personal, después Ausencias,
+
+27
+00:01:50,083 --> 00:01:53,034
+y pulsa Solicitud de Permisos y Licencias.
+
+28
+00:01:54,150 --> 00:01:57,393
+Arriba a la derecha, pulsa el botón Nueva solicitud.
+
+29
+00:01:58,483 --> 00:02:00,058
+Ahora elige el motivo.
+
+30
+00:02:00,392 --> 00:02:02,040
+La lista es larguísima.
+
+31
+00:02:02,372 --> 00:02:04,909
+Escanea este código con el móvil y tendrás todos
+
+32
+00:02:04,909 --> 00:02:07,749
+los permisos, con el código que tienes que poner.
+
+33
+00:02:08,117 --> 00:02:11,606
+Los más usados son: asuntos propios, estar enfermo sin baja,
+
+34
+00:02:11,606 --> 00:02:16,508
+acompañar a un familiar al médico, el ingreso de un familiar y un fallecimiento.
+
+35
+00:02:16,820 --> 00:02:20,408
+En este ejemplo, vamos a acompañar a un familiar al médico.
+
+36
+00:02:21,917 --> 00:02:24,508
+Pulsa Añadir periodo y pon las fechas.
+
+37
+00:02:24,823 --> 00:02:27,891
+Ojo: si solo faltas unas horas, pon el mismo día en las
+
+38
+00:02:27,891 --> 00:02:30,986
+dos fechas y rellena la hora de inicio y la de fin.
+
+39
+00:02:31,295 --> 00:02:34,244
+Si no, Séneca lo cuenta como un día entero.
+
+40
+00:02:35,350 --> 00:02:39,606
+Adjunta el justificante que tengas y pulsa Aceptar, arriba a la derecha.
+
+41
+00:02:40,717 --> 00:02:41,733
+Cuidado aquí.
+
+42
+00:02:42,067 --> 00:02:46,489
+La solicitud se queda en borrador, y en borrador todavía no le ha llegado a nadie.
+
+43
+00:02:46,779 --> 00:02:49,155
+Pulsa sobre ella y elige Solicitar.
+
+44
+00:02:50,250 --> 00:02:52,275
+Séneca te prepara un documento.
+
+45
+00:02:52,614 --> 00:02:57,590
+Ve a Documentos solicitados, pulsa sobre él y elige Firmar con tarjeta del docente.
+
+46
+00:02:57,876 --> 00:03:00,174
+También vale el certificado digital.
+
+47
+00:03:00,501 --> 00:03:03,250
+Sin la firma, el permiso no está pedido.
+
+48
+00:03:04,350 --> 00:03:05,787
+Ahora mira el estado.
+
+49
+00:03:06,143 --> 00:03:10,013
+Si pone Pendiente de aprobación, decide la dirección de tu centro.
+
+50
+00:03:10,338 --> 00:03:13,571
+Si pone Pendiente de trámite, decide la Delegación.
+
+51
+00:03:15,283 --> 00:03:18,153
+Y recuerda: la calculadora es una ayuda.
+
+52
+00:03:18,488 --> 00:03:21,430
+La decisión siempre es de quien concede el permiso.
+
+53
+00:03:21,757 --> 00:03:25,567
+Si te ha servido, mándaselo a tu claustro y suscríbete al canal.
