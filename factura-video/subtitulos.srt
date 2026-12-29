@@ -91,73 +91,89 @@ Hasta que no firme, no se puede seguir
 Cuando firma, pone CONFORMADA
 
 24
-00:01:27,500 --> 00:01:30,250
-Vuelve secretaría a Bandeja facturas-e
+00:01:27,500 --> 00:01:31,250
+Es la orden para que el banco pague las facturas
 
 25
-00:01:30,300 --> 00:01:36,750
-Pulsa en la factura y elige Aceptar factura-e
+00:01:31,300 --> 00:01:35,050
+Está en Órdenes de Pago Q34
 
 26
-00:01:37,000 --> 00:01:40,550
-Casi todo viene ya puesto
+00:01:35,100 --> 00:01:41,250
+Pulsa Nuevo: pon una descripción y la fecha de abono
 
 27
-00:01:40,600 --> 00:01:44,150
-¿Es de un programa, como el PROA? Marca Sí
+00:01:41,300 --> 00:01:45,750
+¿Ya hay uno ACTIVO? Usa ese, no hace falta otro
 
 28
-00:01:44,200 --> 00:01:47,750
-Elige la subcuenta: en qué se ha gastado
+00:01:46,000 --> 00:01:48,750
+Vuelve secretaría a Bandeja facturas-e
 
 29
-00:01:47,800 --> 00:01:51,350
-¿Ya la has pagado? Márcalo y pon la fecha
+00:01:48,800 --> 00:01:55,250
+Pulsa en la factura y elige Aceptar factura-e
 
 30
-00:01:51,400 --> 00:01:54,950
-¿Aún no? Déjalo y vuelve cuando la pagues
+00:01:55,500 --> 00:01:59,050
+Casi todo viene ya puesto
 
 31
-00:01:55,000 --> 00:01:57,550
-Acepta con el ✓ y ya está en tus cuentas
+00:01:59,100 --> 00:02:02,650
+¿Es de un programa, como el PROA? Marca Sí
 
 32
-00:01:57,800 --> 00:02:02,150
-Mira qué pone en Estado
+00:02:02,700 --> 00:02:06,250
+Elige la subcuenta: en qué se ha gastado
 
 33
-00:02:02,200 --> 00:02:07,350
-Ahí sabes a quién le toca
+00:02:06,300 --> 00:02:09,850
+En Cuaderno, elige tu Q34
 
 34
-00:02:07,400 --> 00:02:12,050
-Truco: marca Ver solo mis facturas pendientes
+00:02:09,900 --> 00:02:13,450
+No la marques pagada: se marca sola al confirmar el abono
 
 35
-00:02:12,300 --> 00:02:16,250
-Hay 30 días para la conformidad
+00:02:13,500 --> 00:02:16,050
+Acepta con el ✓ y ya está en tus cuentas
 
 36
-00:02:16,300 --> 00:02:20,050
-Y otros 20 días para pagarla
+00:02:16,300 --> 00:02:20,650
+Mira qué pone en Estado
 
 37
-00:02:20,100 --> 00:02:24,050
-Si te pasas, perjudicas al proveedor
+00:02:20,700 --> 00:02:25,850
+Ahí sabes a quién le toca
 
 38
-00:02:24,300 --> 00:02:28,850
-Sin su firma no se puede aceptar
+00:02:25,900 --> 00:02:30,550
+Truco: marca Ver solo mis facturas pendientes
 
 39
-00:02:28,900 --> 00:02:33,450
-Al anularla, se borra de tus cuentas
+00:02:30,800 --> 00:02:34,750
+Hay 30 días para la conformidad
 
 40
-00:02:33,500 --> 00:02:38,050
-Pasa todos los años, por el cierre de la Junta
+00:02:34,800 --> 00:02:38,550
+Y otros 20 días para pagarla
 
 41
-00:02:38,200 --> 00:02:51,800
+00:02:38,600 --> 00:02:42,550
+Si te pasas, perjudicas al proveedor
+
+42
+00:02:42,800 --> 00:02:47,350
+Sin su firma no se puede aceptar
+
+43
+00:02:47,400 --> 00:02:51,950
+Al anularla, se borra de tus cuentas
+
+44
+00:02:52,000 --> 00:02:56,550
+Pasa todos los años, por el cierre de la Junta
+
+45
+00:02:56,700 --> 00:03:10,300
 Haz una captura y guárdalo
