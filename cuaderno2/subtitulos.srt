@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:04,450
+Cuaderno de Séneca: crea una actividad y pon la nota. Con perfil Profesorado.
+
+2
+00:00:04,800 --> 00:00:09,650
+Una actividad es todo lo que calificas: un examen, una ficha…
+
+3
+00:00:09,700 --> 00:00:14,450
+Antes, prepara el cuaderno: está en el vídeo anterior
+
+4
+00:00:14,700 --> 00:00:18,150
+Usa el perfil Profesorado
+
+5
+00:00:18,200 --> 00:00:21,550
+Entra en Alumnado → Alumnado
+
+6
+00:00:21,600 --> 00:00:23,850
+Luego, Cuaderno de clase
+
+7
+00:00:23,900 --> 00:00:26,950
+Y ahí, Actividades
+
+8
+00:00:27,200 --> 00:00:31,150
+Elige tu grupo y la evaluación
+
+9
+00:00:31,200 --> 00:00:34,150
+Pulsa Refrescar
+
+10
+00:00:34,200 --> 00:00:38,450
+Arriba, pulsa Nueva actividad
+
+11
+00:00:38,700 --> 00:00:43,250
+Elige la categoría: el cajón donde la guardas
+
+12
+00:00:43,300 --> 00:00:47,050
+Escribe el nombre de la actividad
+
+13
+00:00:47,100 --> 00:00:50,250
+Y un nombre corto
+
+14
+00:00:50,300 --> 00:00:53,950
+El corto es el que verás en el cuaderno
+
+15
+00:00:54,200 --> 00:00:58,750
+Check es solo «hecho» o «no hecho», sin nota
+
+16
+00:00:58,800 --> 00:01:02,350
+Si quieres nota, marca ¿Contiene una calificación?
+
+17
+00:01:02,400 --> 00:01:05,950
+Y elige Numérico abierto
+
+18
+00:01:06,300 --> 00:01:08,950
+La nota no se queda en el examen
+
+19
+00:01:09,000 --> 00:01:12,750
+Cuenta para los criterios que tú elijas
+
+20
+00:01:12,800 --> 00:01:16,950
+Elige pocos: solo los que trabajas de verdad
+
+21
+00:01:17,200 --> 00:01:19,750
+Abre la pestaña Evaluación criterial
+
+22
+00:01:19,800 --> 00:01:24,150
+Marca la competencia y pásala con la flecha
+
+23
+00:01:24,200 --> 00:01:26,350
+Ahora salen sus criterios
+
+24
+00:01:26,400 --> 00:01:30,150
+Haz lo mismo con el criterio
+
+25
+00:01:30,200 --> 00:01:33,950
+Si te pide trazabilidad, di con qué evalúas
+
+26
+00:01:34,200 --> 00:01:36,950
+En Planificación, pon la fecha
+
+27
+00:01:37,000 --> 00:01:40,350
+Tiene que caer dentro de la evaluación
+
+28
+00:01:40,400 --> 00:01:44,750
+Mostrar y comunicar: avisa de la actividad
+
+29
+00:01:44,800 --> 00:01:48,750
+Publicar nota: la familia ve la nota
+
+30
+00:01:48,800 --> 00:01:52,150
+Si no marcas nada, no ven nada
+
+31
+00:01:52,200 --> 00:01:55,450
+Pulsa el ✓ y ya está creada
+
+32
+00:01:55,700 --> 00:01:59,050
+Entra en Cuaderno de clase → Cuaderno
+
+33
+00:01:59,100 --> 00:02:01,250
+Elige tu grupo
+
+34
+00:02:01,300 --> 00:02:03,450
+Y la fecha
+
+35
+00:02:03,500 --> 00:02:07,250
+Pulsa Refrescar
+
+36
+00:02:07,300 --> 00:02:11,950
+Pulsa el + de tu alumna
+
+37
+00:02:12,200 --> 00:02:16,750
+Puedes marcar un nivel…
+
+38
+00:02:16,800 --> 00:02:21,150
+…o escribir la nota exacta
+
+39
+00:02:21,200 --> 00:02:24,950
+Pulsa Guardar y continuar
+
+40
+00:02:25,000 --> 00:02:29,350
+Y pasa solo al siguiente alumno
+
+41
+00:02:29,400 --> 00:02:32,950
+¡Listo! Toda la clase tiene nota
+
+42
+00:02:33,200 --> 00:02:37,750
+Mira las fechas
+
+43
+00:02:37,800 --> 00:02:42,150
+Revisa todo antes de poner la primera nota
+
+44
+00:02:42,200 --> 00:02:46,450
+La copias y te ahorras trabajo
+
+45
+00:02:46,600 --> 00:03:00,200
+Haz una captura y guárdalo
