@@ -8,7 +8,7 @@ La factura llega sola a Séneca
 
 3
 00:00:08,000 --> 00:00:12,950
-Conformidad es decir: «está bien, se puede pagar»
+La conformidad es la firma de la dirección: «está bien»
 
 4
 00:00:13,000 --> 00:00:17,450
