@@ -1,0 +1,139 @@
+1
+00:00:00,200 --> 00:00:04,450
+Cuaderno de Séneca: prepáralo en 3 pasos. Con perfil Profesorado.
+
+2
+00:00:04,800 --> 00:00:09,650
+Se prepara al empezar, y ya puedes poner notas
+
+3
+00:00:09,700 --> 00:00:14,450
+Antes, tu horario tiene que estar en Séneca
+
+4
+00:00:14,700 --> 00:00:18,150
+Usa el perfil Profesorado
+
+5
+00:00:18,200 --> 00:00:22,050
+Entra en Alumnado → Alumnado
+
+6
+00:00:22,100 --> 00:00:24,650
+Luego, Mis alumnos y alumnas
+
+7
+00:00:24,700 --> 00:00:28,950
+Y ahí, Grupos de alumnos/as
+
+8
+00:00:29,200 --> 00:00:34,250
+Arriba, pulsa la flecha redonda: Carga de grupos
+
+9
+00:00:34,300 --> 00:00:38,750
+Séneca los saca de tu horario
+
+10
+00:00:38,800 --> 00:00:44,350
+Ponles un nombre corto, para verlos mejor
+
+11
+00:00:44,400 --> 00:00:48,950
+Y pulsa el ✓, que es Aceptar
+
+12
+00:00:49,300 --> 00:00:53,350
+Vuelve y carga los grupos otra vez
+
+13
+00:00:53,400 --> 00:00:57,450
+Si el cuaderno sale vacío, casi siempre es por esto
+
+14
+00:00:57,700 --> 00:01:00,250
+Ahora, Alumnado → Alumnado
+
+15
+00:01:00,300 --> 00:01:02,450
+Entra en Cuaderno de clase
+
+16
+00:01:02,500 --> 00:01:07,450
+Y ahí, Parámetros
+
+17
+00:01:07,800 --> 00:01:12,050
+Es un cajón donde guardas las notas
+
+18
+00:01:12,100 --> 00:01:16,050
+Con estos tres tienes bastante
+
+19
+00:01:16,100 --> 00:01:20,450
+Valen para todos tus grupos
+
+20
+00:01:20,800 --> 00:01:25,050
+Séneca te lo va a preguntar
+
+21
+00:01:25,100 --> 00:01:29,250
+La diferencia es cuántas notas pones
+
+22
+00:01:29,300 --> 00:01:33,450
+¿Dudas? Elige no diaria
+
+23
+00:01:33,700 --> 00:01:38,850
+Arriba, pulsa Nueva categoría
+
+24
+00:01:38,900 --> 00:01:42,850
+Escribe el nombre
+
+25
+00:01:42,900 --> 00:01:45,850
+Y una abreviatura corta
+
+26
+00:01:45,900 --> 00:01:48,850
+¿Diaria? Un examen, no
+
+27
+00:01:48,900 --> 00:01:53,850
+El orden: el número más bajo sale primero
+
+28
+00:01:53,900 --> 00:01:58,450
+Pulsa el ✓ y repite con las otras
+
+29
+00:01:58,800 --> 00:02:03,050
+Ya tienes tus tres cajones
+
+30
+00:02:03,100 --> 00:02:08,950
+Truco: orden 10, 20, 30. Así caben otras en medio
+
+31
+00:02:09,200 --> 00:02:12,550
+Entra en Cuaderno de clase → Cuaderno
+
+32
+00:02:12,600 --> 00:02:16,750
+Elige tu grupo y pulsa Refrescar
+
+33
+00:02:16,800 --> 00:02:20,550
+¿Sale tu clase? ¡Ya está listo!
+
+34
+00:02:20,600 --> 00:02:24,450
+¿Sale vacío? Vuelve al paso 1
+
+35
+00:02:24,600 --> 00:02:38,200
+Haz una captura y guárdalo
