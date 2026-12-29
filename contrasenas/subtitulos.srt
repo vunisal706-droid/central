@@ -1,0 +1,100 @@
+1
+00:00:00,200 --> 00:00:03,450
+Usuario y contraseña del alumnado en Séneca, explicado muy fácil. Para tutores y tutoras.
+
+2
+00:00:03,800 --> 00:00:09,050
+Sirve para iPasen y para la cuenta g.educaand.es
+
+3
+00:00:09,100 --> 00:00:13,450
+El correo es su usuario y detrás @g.educaand.es
+
+4
+00:00:13,800 --> 00:00:18,250
+Arriba, pulsa la carpeta
+
+5
+00:00:18,300 --> 00:00:22,250
+Abre Alumnado y baja casi hasta el final
+
+6
+00:00:22,300 --> 00:00:27,450
+Pulsa Gestión de credenciales de alumnado
+
+7
+00:00:27,700 --> 00:00:32,050
+Elige tu curso y tu unidad
+
+8
+00:00:32,100 --> 00:00:40,050
+¿Solo la ha perdido uno? Pasa solo a ese
+
+9
+00:00:40,100 --> 00:00:43,450
+¿Es para toda la clase? Pulsa »
+
+10
+00:00:43,800 --> 00:00:46,650
+Séneca crea una contraseña nueva
+
+11
+00:00:46,700 --> 00:00:51,950
+No lo hagas con toda la clase si ya les funciona
+
+12
+00:00:52,200 --> 00:00:55,050
+Arriba, pulsa el ✓, que es Aceptar
+
+13
+00:00:55,100 --> 00:00:58,150
+Ahora, arriba, pulsa las dos hojas
+
+14
+00:00:58,200 --> 00:01:00,850
+Espera al 100 %
+
+15
+00:01:00,900 --> 00:01:04,950
+Pulsa encima y elige Descargar
+
+16
+00:01:05,300 --> 00:01:08,950
+Cada familia, solo la suya
+
+17
+00:01:09,000 --> 00:01:12,950
+No la mandes al grupo de WhatsApp
+
+18
+00:01:13,300 --> 00:01:17,550
+El usuario, con @g.educaand.es detrás
+
+19
+00:01:17,600 --> 00:01:20,350
+Y la contraseña nueva
+
+20
+00:01:20,400 --> 00:01:23,450
+¿No entra? Espera un rato: a veces tarda
+
+21
+00:01:23,800 --> 00:01:26,650
+En iPasen, dentro de los mensajes
+
+22
+00:01:26,700 --> 00:01:29,850
+Busca «Usuarios y contraseñas del alumnado»
+
+23
+00:01:29,900 --> 00:01:32,450
+Desde ahí la cambian sin pedírtela
+
+24
+00:01:32,700 --> 00:01:36,450
+Resumen: guarda esta pantalla.
+
+25
+00:01:36,500 --> 00:01:43,950
+Al sacar una contraseña nueva, la antigua deja de valer.
+
