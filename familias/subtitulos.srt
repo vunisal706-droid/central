@@ -1,0 +1,124 @@
+1
+00:00:00,200 --> 00:00:03,950
+Credenciales de iPasen para las familias, explicado muy fácil. Con perfil Dirección.
+
+2
+00:00:04,300 --> 00:00:09,350
+La familia te pide su usuario y contraseña
+
+3
+00:00:09,400 --> 00:00:12,450
+Vamos con el primero
+
+4
+00:00:12,800 --> 00:00:17,050
+Arriba, pulsa la carpeta
+
+5
+00:00:17,100 --> 00:00:19,850
+Abre Utilidades, abajo del todo
+
+6
+00:00:19,900 --> 00:00:24,950
+Pulsa Impresión credenciales Tutores legales
+
+7
+00:00:25,200 --> 00:00:29,350
+Elige el curso y la unidad
+
+8
+00:00:29,400 --> 00:00:35,350
+Marca a la familia que te la ha pedido
+
+9
+00:00:35,400 --> 00:00:38,950
+Arriba, pulsa la impresora
+
+10
+00:00:39,000 --> 00:00:41,950
+¡Ojo! Si ya tenía clave, la antigua deja de valer
+
+11
+00:00:42,200 --> 00:00:45,750
+Arriba, pulsa las dos hojas
+
+12
+00:00:45,800 --> 00:00:51,350
+Al 100 %, pulsa encima y Descargar
+
+13
+00:00:51,400 --> 00:00:54,950
+Dásela en mano, nunca al grupo de WhatsApp
+
+14
+00:00:55,200 --> 00:00:57,550
+Falta Sara, la madre de Carla
+
+15
+00:00:57,600 --> 00:01:00,350
+Este filtro esconde las que ya se imprimieron
+
+16
+00:01:00,400 --> 00:01:04,950
+Elige Impresas y no impresas
+
+17
+00:01:05,000 --> 00:01:09,450
+¿Ya sale? Entonces es el caso 1. ¿No? Sigue
+
+18
+00:01:09,700 --> 00:01:14,450
+Menú: Alumnado → Alumnado → Alumnado del centro
+
+19
+00:01:14,500 --> 00:01:18,650
+¿Está la familia, con su documento y su móvil?
+
+20
+00:01:18,700 --> 00:01:22,450
+Si no está, añádela. Cópialo todo igual que en su DNI
+
+21
+00:01:22,700 --> 00:01:28,250
+Alumnado → Alumnado → Familias y tutores → Tutores
+
+22
+00:01:28,300 --> 00:01:33,450
+Elige el curso y marca la casilla Confirmar
+
+23
+00:01:33,500 --> 00:01:37,450
+Arriba, pulsa el ✓, que es Aceptar
+
+24
+00:01:37,700 --> 00:01:40,850
+Utilidades → Panel de control Pasen → Usuarios Pasen
+
+25
+00:01:40,900 --> 00:01:43,250
+Y ahí, Tutores legales
+
+26
+00:01:43,300 --> 00:01:48,050
+Elige el curso y marca a la familia
+
+27
+00:01:48,100 --> 00:01:52,450
+Arriba, pulsa la familia con el ✓: Activar
+
+28
+00:01:52,800 --> 00:01:55,450
+Con las tres cosas, la familia ya sale
+
+29
+00:01:55,500 --> 00:01:59,450
+Vuelve al caso 1 y dale su hoja
+
+30
+00:01:59,700 --> 00:02:04,450
+Resumen: guarda esta pantalla.
+
+31
+00:02:04,500 --> 00:02:12,450
+Al imprimir una nueva, la contraseña antigua deja de valer.
+
