@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:04,950
+Modelo 347 en Séneca, paso a paso. Para secretaría y dirección
+
+2
+00:00:05,200 --> 00:00:08,950
+Dice a quién habéis comprado y cuánto
+
+3
+00:00:09,000 --> 00:00:12,550
+También los coles pequeños, y aunque sea poco dinero
+
+4
+00:00:12,600 --> 00:00:16,950
+Se hace en Séneca. A Hacienda no mandas nada
+
+5
+00:00:17,200 --> 00:00:20,550
+Va de enero a diciembre, no por cursos
+
+6
+00:00:20,600 --> 00:00:24,950
+Por eso coge dos ejercicios económicos
+
+7
+00:00:25,000 --> 00:00:28,950
+Séneca los junta solo
+
+8
+00:00:29,200 --> 00:00:32,350
+Si falta una factura, el 347 sale mal
+
+9
+00:00:32,400 --> 00:00:35,350
+Repasa los proveedores nuevos
+
+10
+00:00:35,400 --> 00:00:39,550
+El aviso dice qué días se puede hacer
+
+11
+00:00:39,800 --> 00:00:43,250
+Usa el perfil Responsable Gestión Económica
+
+12
+00:00:43,300 --> 00:00:45,050
+En Gestión económica, Actividad económica
+
+13
+00:00:45,100 --> 00:00:46,750
+Luego, Generación de Ficheros
+
+14
+00:00:46,800 --> 00:00:52,150
+Ficheros AEAT y ahí está el 347
+
+15
+00:00:52,400 --> 00:00:55,350
+Elige 2026-2027: saldrá ejercicio fiscal 2026
+
+16
+00:00:55,400 --> 00:00:59,550
+Arriba, a la derecha, pulsa Nuevo
+
+17
+00:00:59,600 --> 00:01:03,550
+¿Sale apagado? Todavía no es el plazo
+
+18
+00:01:03,800 --> 00:01:07,550
+Escribe el cargo: secretaría o dirección
+
+19
+00:01:07,600 --> 00:01:10,950
+Pon su DNI y pulsa la lupa
+
+20
+00:01:11,000 --> 00:01:12,750
+Séneca pone el nombre
+
+21
+00:01:12,800 --> 00:01:16,150
+Acepta con el ✓
+
+22
+00:01:16,400 --> 00:01:20,150
+Pulsa la calculadora
+
+23
+00:01:20,200 --> 00:01:24,150
+Sale este aviso. No te asustes: es normal
+
+24
+00:01:24,200 --> 00:01:26,550
+Pulsa Aceptar
+
+25
+00:01:26,600 --> 00:01:30,550
+Y se cargan todos, ellos solos
+
+26
+00:01:30,800 --> 00:01:34,950
+Mira que no falte ninguno
+
+27
+00:01:35,000 --> 00:01:38,950
+Pulsa en uno y elige Detalle
+
+28
+00:01:39,000 --> 00:01:43,150
+Verás lo de cada trimestre. Si está mal, lo corriges
+
+29
+00:01:43,200 --> 00:01:46,150
+¿Todo bien? Acepta con el ✓
+
+30
+00:01:46,400 --> 00:01:49,550
+El candado está abierto. Púlsalo
+
+31
+00:01:49,600 --> 00:01:53,550
+Avisa de que hace el documento él solo
+
+32
+00:01:53,600 --> 00:01:55,950
+Pulsa Aceptar
+
+33
+00:01:56,000 --> 00:01:59,750
+Ahora pone Pendiente de Firma
+
+34
+00:02:00,000 --> 00:02:04,950
+El documento está en Documentos Solicitados
+
+35
+00:02:05,000 --> 00:02:06,550
+Pulsa encima del 347
+
+36
+00:02:06,600 --> 00:02:10,750
+Elige Enviar a bandeja de firma
+
+37
+00:02:10,800 --> 00:02:14,750
+Lo firma en su Bandeja de firmas
+
+38
+00:02:15,000 --> 00:02:17,150
+Vuelve a la pantalla del 347
+
+39
+00:02:17,200 --> 00:02:19,750
+Tiene que poner Firmado y presentado
+
+40
+00:02:19,800 --> 00:02:23,150
+Y tener su número de registro
+
+41
+00:02:23,200 --> 00:02:26,750
+Si no hay número, no está presentado
+
+42
+00:02:27,000 --> 00:02:31,750
+El nuevo sale con los datos ya puestos
+
+43
+00:02:31,800 --> 00:02:36,350
+El de 2025 está en 2025-2026
+
+44
+00:02:36,400 --> 00:02:41,350
+Está al lado: Retenciones de IRPF (190)
+
+45
+00:02:41,500 --> 00:02:55,100
+Haz una captura y guárdalo
