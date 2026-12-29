@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:03,950
+El simulacro de evacuación en Séneca, explicado muy fácil. Con perfil Dirección.
+
+2
+00:00:04,300 --> 00:00:08,950
+Es obligatorio, uno por curso como mínimo
+
+3
+00:00:09,000 --> 00:00:12,950
+Y hay que dejarlo grabado en Séneca
+
+4
+00:00:13,300 --> 00:00:16,950
+Avisa con tiempo a los tres
+
+5
+00:00:17,000 --> 00:00:20,950
+Así nadie se alarma al oír la sirena
+
+6
+00:00:21,200 --> 00:00:24,550
+Usa el perfil Dirección
+
+7
+00:00:24,600 --> 00:00:28,250
+Centro → Prevención de Riesgos Laborales
+
+8
+00:00:28,300 --> 00:00:31,650
+Y ahí, Gestión de simulacros
+
+9
+00:00:31,700 --> 00:00:35,250
+Hazlo antes del simulacro, no después
+
+10
+00:00:35,300 --> 00:00:40,950
+Arriba, pulsa Nuevo
+
+11
+00:00:41,200 --> 00:00:46,150
+Pon la fecha y la hora
+
+12
+00:00:46,200 --> 00:00:48,950
+Marca que está programado
+
+13
+00:00:49,000 --> 00:00:51,950
+La otra, solo si vienen bomberos o policía
+
+14
+00:00:52,000 --> 00:00:55,450
+Arriba, pulsa el ✓, que es Aceptar
+
+15
+00:00:55,700 --> 00:01:00,850
+La semana anterior, pulsa el avión de papel
+
+16
+00:01:00,900 --> 00:01:04,450
+El mensaje ya viene escrito, sin día ni hora
+
+17
+00:01:04,500 --> 00:01:08,350
+Marca a toda la comunidad educativa
+
+18
+00:01:08,400 --> 00:01:11,950
+Y pulsa el ✓, que es Aceptar
+
+19
+00:01:12,300 --> 00:01:17,950
+Apunta estas tres cosas: las vas a necesitar
+
+20
+00:01:18,000 --> 00:01:21,950
+Con humo, bengalas o fuego hace falta permiso antes
+
+21
+00:01:22,200 --> 00:01:24,950
+Vuelve a la lista y pulsa en tu simulacro
+
+22
+00:01:25,000 --> 00:01:27,550
+Elige Detalle
+
+23
+00:01:27,600 --> 00:01:29,950
+Abre la pestaña Edificios
+
+24
+00:01:30,000 --> 00:01:33,150
+Arriba, pulsa Añadir edificio
+
+25
+00:01:33,200 --> 00:01:35,950
+Pulsa encima para poner sus datos
+
+26
+00:01:36,000 --> 00:01:39,350
+Marca lo que funcionó bien
+
+27
+00:01:39,400 --> 00:01:42,550
+Pulsa Tiempos reales de evacuación
+
+28
+00:01:42,600 --> 00:01:46,250
+Pon minutos y alumnado de cada planta
+
+29
+00:01:46,300 --> 00:01:48,950
+Y pulsa el ✓, que es Aceptar
+
+30
+00:01:49,200 --> 00:01:53,550
+En esa pantalla, escribe qué ha fallado
+
+31
+00:01:53,600 --> 00:01:57,150
+Y en Desarrollo del simulacro, los otros tres
+
+32
+00:01:57,200 --> 00:01:59,950
+Con una o dos frases basta
+
+33
+00:02:00,000 --> 00:02:02,950
+Sin nombres de alumnado
+
+34
+00:02:03,000 --> 00:02:06,350
+¡Ojo! Una vez firmado, ya no se cambia
+
+35
+00:02:06,400 --> 00:02:09,950
+Pulsa el ✓ para guardarlo
+
+36
+00:02:10,200 --> 00:02:14,550
+Pulsa Generar Anexo I.A
+
+37
+00:02:14,600 --> 00:02:18,350
+Léelo entero y que lo firme la dirección
+
+38
+00:02:18,400 --> 00:02:21,150
+Al firmarlo, le llega a la Delegación
+
+39
+00:02:21,200 --> 00:02:23,950
+Guárdalo: va en la Memoria final
+
+40
+00:02:24,100 --> 00:02:37,200
+Haz una captura y guárdalo
