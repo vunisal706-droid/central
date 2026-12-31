@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:04,450
+Cuaderno de Séneca: pasa las notas a la evaluación. Con perfil Profesorado.
+
+2
+00:00:04,800 --> 00:00:09,450
+Las notas del cuaderno hay que pasarlas a la evaluación
+
+3
+00:00:09,500 --> 00:00:14,450
+Hazlo unos días antes de la sesión de evaluación
+
+4
+00:00:14,700 --> 00:00:18,150
+Usa el perfil Profesorado
+
+5
+00:00:18,200 --> 00:00:21,550
+Entra en Alumnado → Alumnado
+
+6
+00:00:21,600 --> 00:00:23,850
+Luego, Cuaderno de clase
+
+7
+00:00:23,900 --> 00:00:26,950
+Y ahí, Cuaderno
+
+8
+00:00:27,200 --> 00:00:31,750
+Elige tu grupo y la evaluación
+
+9
+00:00:31,800 --> 00:00:35,150
+Pulsa Refrescar
+
+10
+00:00:35,200 --> 00:00:39,150
+Arriba a la derecha, pulsa Resumen
+
+11
+00:00:39,400 --> 00:00:45,150
+Elige grupo, curso, evaluación, materia y unidad
+
+12
+00:00:45,200 --> 00:00:48,150
+Pulsa Refrescar
+
+13
+00:00:48,200 --> 00:00:51,650
+Aquí tienes a toda tu clase
+
+14
+00:00:51,900 --> 00:00:56,650
+Propuesta: la nota que ha calculado Séneca
+
+15
+00:00:56,700 --> 00:01:01,250
+Ajuste: la nota que decides tú
+
+16
+00:01:01,300 --> 00:01:05,050
+Evaluación: la nota del trimestre
+
+17
+00:01:05,300 --> 00:01:10,650
+En Acción, elige «Trasladar propuesta al ajuste»
+
+18
+00:01:10,700 --> 00:01:14,650
+Pulsa Aplicar
+
+19
+00:01:14,700 --> 00:01:18,450
+Séneca rellena la columna Ajuste de todos
+
+20
+00:01:18,700 --> 00:01:22,050
+¿No estás de acuerdo con alguna nota?
+
+21
+00:01:22,100 --> 00:01:27,050
+Escribe la tuya en Ajuste. Vale con decimales
+
+22
+00:01:27,100 --> 00:01:30,850
+La flecha cambia: así ves cuál has tocado
+
+23
+00:01:30,900 --> 00:01:35,250
+Ojo: si repites ese Aplicar, se borran tus cambios
+
+24
+00:01:35,500 --> 00:01:41,050
+Ahora elige «Trasladar ajuste a la evaluación»
+
+25
+00:01:41,100 --> 00:01:45,250
+En Para, elige «Todo el alumnado»
+
+26
+00:01:45,300 --> 00:01:48,850
+«Sin calificación» solo rellena los huecos
+
+27
+00:01:48,900 --> 00:01:51,850
+Y pulsa Aplicar
+
+28
+00:01:51,900 --> 00:01:55,250
+¡Ya están en Evaluación!
+
+29
+00:01:55,500 --> 00:02:00,250
+En la evaluación, la nota va sin decimales
+
+30
+00:02:00,300 --> 00:02:04,850
+Si no te convence, cámbiala a mano
+
+31
+00:02:05,100 --> 00:02:09,450
+Pulsa Aceptar, el ✓ de arriba
+
+32
+00:02:09,500 --> 00:02:13,450
+Si no lo pulsas, no se guarda nada
+
+33
+00:02:13,700 --> 00:02:20,250
+Entra en Alumnado → Evaluación → Calificaciones
+
+34
+00:02:20,300 --> 00:02:23,850
+Mira que estén todas las notas
+
+35
+00:02:23,900 --> 00:02:27,850
+¿Falta alguna? Puedes corregirla ahí
+
+36
+00:02:28,100 --> 00:02:32,650
+Si cambias un dato, vuelve a Refrescar
+
+37
+00:02:32,700 --> 00:02:37,250
+Sin notas en el cuaderno no hay propuesta
+
+38
+00:02:37,300 --> 00:02:41,850
+Las evaluaciones las abre el equipo directivo
+
+39
+00:02:42,100 --> 00:02:49,250
+Llegas a lo mismo desde la Visión global
+
+40
+00:02:49,300 --> 00:02:53,850
+Usa una de las dos, la que te sea más fácil
+
+41
+00:02:54,000 --> 00:03:07,600
+Haz una captura y guárdalo
