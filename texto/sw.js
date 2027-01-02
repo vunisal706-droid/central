@@ -1,4 +1,4 @@
-const CACHE = 'capitexto-shell-v3-b2701020938';
+const CACHE = 'capitexto-shell-v3-b2701020949';
 const SHELL = [
   './',
   './index.html',
